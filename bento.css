@@ -266,3 +266,45 @@
 }
 body.still .bHabits .habit, body.still .bRoom, body.still .bGlass,
 body.still .bBar b, body.still .bArcFill, body.still .heroMarkers i { transition: none; }
+
+/* ============================================================
+   ROUND 9: focus timer pinned to the viewport.
+   It used to inherit position:absolute from style.css (a leftover
+   from when it lived inside the old hero), so it anchored to the
+   page and scrolled away / rode up over content. Now it is a
+   proper fixed dock: bottom-right on desktop, above the floating
+   bottom nav on mobile, safe-area aware, below modals (z 90)
+   and the Theme studio overlay.
+   ============================================================ */
+.bPlanSide .focus {
+  position: fixed;
+  right: calc(18px + env(safe-area-inset-right));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  left: auto;
+  width: auto;
+  z-index: 60;
+  padding: 10px 14px;
+  border-radius: 24px;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 18px 42px #0d3a7033,
+    0 3px 10px #0d3a701f;
+}
+.bPlanSide .focus .time { margin-right: 4px; }
+.bPlanSide .focus .time .art { width: 44px; }
+.bPlanSide .focus .time strong { font-size: 23px; }
+/* Room to scroll content clear of the dock instead of under it. */
+main.wrap.home { padding-bottom: 118px; }
+@media (max-width: 760px) {
+  /* Floating bottom nav is ~76px tall + 10px offset: sit above it. */
+  .bPlanSide .focus {
+    right: calc(12px + env(safe-area-inset-right));
+    bottom: calc(98px + env(safe-area-inset-bottom));
+    padding: 8px 11px;
+    border-radius: 20px;
+  }
+  .bPlanSide .focus .time small { display: none; }
+  .bPlanSide .focus .time .art { width: 36px; }
+  .bPlanSide .focus .time strong { font-size: 20px; }
+  main.wrap.home { padding-bottom: 190px; }
+}

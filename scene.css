@@ -323,7 +323,7 @@ header { transition: background 1s ease; }
     180deg,
     var(--scene-edge),
     var(--scene-edge-low) 68%,
-    var(--page, #ecf4ff)
+    var(--page-top, var(--page, #ecf4ff))
   );
 }
 :root[data-phase="night"] .homeTop {
@@ -331,13 +331,14 @@ header { transition: background 1s ease; }
     180deg,
     var(--scene-edge),
     var(--scene-edge-low) 68%,
-    var(--page, #0a1628)
+    var(--page-top, var(--page, #0a1628))
   );
 }
 .homeTop:after {
-  height: 18%;
+  /* Round 9: longer fade into the exact page-top colour, no seam. */
+  height: 24%;
   z-index: 1;
-  background: linear-gradient(transparent, var(--page, #ecf4ff));
+  background: linear-gradient(transparent, var(--page-top, var(--page, #ecf4ff)));
 }
 .panorama {
   width: min(100%, 1920px);

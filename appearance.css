@@ -385,3 +385,37 @@ body.still .appearOverlay, body.still .appearSheet { transition: none; }
 :root[data-theme] .landPhoneTop3 p.done, :root[data-theme] .lvRows p.done { background: linear-gradient(120deg, var(--accent2), var(--accent)); }
 :root[data-theme] .lvGoal b { background: linear-gradient(90deg, var(--accent2), var(--accent)); }
 :root[data-mode="night"] body::before { opacity: 0.18; }
+
+/* ============================================================
+   ROUND 9: calm page background.
+   Root cause of the "odd bg": style.css painted /alpine.png via
+   body:before behind the top ~740px of every page, so More /
+   Calendar / Goals cards floated over busy mountain artwork.
+   That layer is gone; the scene lives in the hero band only and
+   body::after (above) is the page ambience: smooth theme-matched
+   gradient + soft blobs, per Theme-studio background choice.
+   --page-top is the exact colour body::after starts with, so the
+   hero's bottom fade (scene.css) melts into the page with no seam
+   for every background + day/night combination.
+   ============================================================ */
+:root { --page-top: var(--page); }
+:root[data-bg="sunset"] { --page-top: #fff3e0; }
+:root[data-bg="snow"] { --page-top: #e3f1ff; }
+:root[data-bg="starry"] { --page-top: #081426; }
+:root[data-mode="night"] { --page-top: #0a1628; }
+:root[data-mode="night"][data-bg="aurora"] { --page-top: #071422; }
+:root[data-mode="night"][data-bg="sunset"] { --page-top: #1c1430; }
+:root[data-mode="night"][data-bg="snow"] { --page-top: #0d1f3a; }
+:root[data-mode="night"][data-bg="starry"] { --page-top: #081426; }
+/* Legacy body::before artwork layer: never paint it again, whatever
+   background/mode is selected (opacity rules above are inert). */
+body::before { display: none; }
+/* Cards sit on calm ambience now; a touch more opacity than the
+   glass default keeps text crisp without losing the glass feel.
+   Night rules above (higher specificity) still win after dark. */
+.panel, .gate.panel, .climbReadout, .landFeature, .plPanel, .weekStrip {
+  background: linear-gradient(140deg, #ffffffe0, #eef6ffcc);
+}
+.tile, .goalCard, .themeBtn {
+  background: linear-gradient(140deg, #ffffffdb, #e8f2ffbf);
+}
