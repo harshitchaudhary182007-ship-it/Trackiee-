@@ -54,14 +54,19 @@ export function normalizeAppearance(state = {}) {
     bg: pick(BACKGROUNDS, state.bg, "mountain"),
     // Round 5: hero-scene preview override; "auto" = real clock.
     scene: pick(SCENE_CHOICES, state.scene, "auto"),
+    // Round 7: hour scrubbed by dragging the sun/moon (null = clock).
+    scrub:
+      Number.isFinite(state.scrub) && state.scrub >= 0 && state.scrub < 24
+        ? state.scrub
+        : null,
   };
 }
 
 // Effective UI day/night always matches the displayed scene
 // (round 6): Auto follows the clock, a scene preview brings its
 // matching UI with it, Starry/Night are night, Day is day.
-export const effectiveMode = (mode, bg, scene = "auto") =>
-  uiModeFor({ mode: mode || "auto", bg, scene });
+export const effectiveMode = (mode, bg, scene = "auto", scrub = null) =>
+  uiModeFor({ mode: mode || "auto", bg, scene, scrub });
 
 export function readMirror() {
   try {
@@ -85,13 +90,15 @@ export function writeMirror(state) {
 // Returns the normalized state plus the effective day/night mode.
 export function applyAppearance(state, { mirror = false } = {}) {
   const s = normalizeAppearance(state);
-  const eff = effectiveMode(s.mode, s.bg, s.scene);
+  const eff = effectiveMode(s.mode, s.bg, s.scene, s.scrub);
   const root = document.documentElement;
   root.dataset.theme = s.theme;
   root.dataset.mode = eff;
   root.dataset.modeChoice = s.mode;
   root.dataset.bg = s.bg;
   root.dataset.sceneChoice = s.scene;
+  if (s.scrub != null) root.dataset.scrubHour = String(s.scrub);
+  else delete root.dataset.scrubHour;
   updateScene(); // living hero scene follows mode/bg/override instantly
   root.style.colorScheme = eff === "night" ? "dark" : "light";
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -108,6 +115,10 @@ export function applyTheme(id) {
     mode: root.dataset.modeChoice || "day",
     bg: root.dataset.bg || "mountain",
     scene: root.dataset.sceneChoice || "auto",
+    scrub:
+      root.dataset.scrubHour != null
+        ? parseFloat(root.dataset.scrubHour)
+        : null,
   }).theme;
 }
 
@@ -164,7 +175,7 @@ function sheetHTML(s) {
     <h3>Theme</h3><div class="appearThemes">${themeBtns}</div>
     <h3>Background</h3><div class="appearBgs">${bgBtns}</div>
     <h3>Mountain scene</h3><div class="appearModes appearScenes">${sceneBtns}</div>
-    <small class="appearHint">Auto follows your clock on its own — dawn, afternoon, evening, then moon &amp; stars, with the whole app matching. Pick a scene only to preview it; Auto brings real time back.</small>
+    <small class="appearHint">Auto follows your clock on its own — dawn, afternoon, evening, then moon &amp; stars, with the whole app matching. Or hold the sun/moon in the hero and drag it to scrub the sky; double-tap it (or pick Auto here) to return to real time.</small>
   </section>`;
 }
 
@@ -194,8 +205,15 @@ if (typeof document !== "undefined") {
     if (!btn) return;
     const [kind, value] = btn.dataset.appearSet.split(":");
     const next = { ...getState(), [kind]: value };
+    // Picking a mode/scene (incl. Auto) ends any sun-drag preview.
+    if (kind === "mode" || kind === "scene") next.scrub = null;
     setState(next); // live preview: CSS variables flip immediately
     overlay.innerHTML = sheetHTML(normalizeAppearance(next));
+  });
+  // Round 7: sun/moon drag finished (or reset) in scene.js.
+  document.addEventListener("trackiee-scrub", (e) => {
+    setState({ ...getState(), scrub: e.detail?.hour ?? null });
+    if (overlay) overlay.innerHTML = sheetHTML(getState());
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeSheet();

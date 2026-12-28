@@ -98,6 +98,31 @@ export function seedDemoDb() {
     focus: 25,
     habits,
   };
+  // Round 7: future plans so the calendar looks alive when shown —
+  // tasks spread over the next two weeks, goal deadlines below.
+  const futurePlans = {
+    1: ["Plan the week", "Gym — legs day"],
+    2: ["Dentist appointment"],
+    3: ["Finish chapter 8", "Call the bank"],
+    5: ["Team lunch"],
+    6: ["Run 8 km"],
+    8: ["Book trip tickets"],
+    10: ["Review savings goal"],
+    12: ["Meditation streak check"],
+    14: ["Monthly budget review"],
+  };
+  for (const [ahead, names] of Object.entries(futurePlans)) {
+    days[shiftKey(today, +ahead)] = {
+      tasks: names.map((name) => ({ name, done: false })),
+      done: [],
+      water: 0,
+      habits,
+    };
+  }
+  const sundayKey = (back) => {
+    const d = new Date(shiftKey(today, -back) + "T12:00:00");
+    return shiftKey(shiftKey(today, -back), -d.getDay());
+  };
   const year = today.slice(0, 4);
   return {
     name: "Friend",
@@ -107,6 +132,7 @@ export function seedDemoDb() {
     goals: [
       {
         name: "Read 12 books",
+        due: shiftKey(today, 18),
         amount: 7,
         target: 12,
         unit: "books",
@@ -116,6 +142,7 @@ export function seedDemoDb() {
       },
       {
         name: "Save for a trip",
+        due: shiftKey(today, 45),
         amount: 6500,
         target: 10000,
         unit: "₹",
@@ -125,6 +152,7 @@ export function seedDemoDb() {
       },
       {
         name: "Run 100 km",
+        due: shiftKey(today, 9),
         amount: 62,
         target: 100,
         unit: "km",
@@ -132,11 +160,23 @@ export function seedDemoDb() {
         art: 9,
         history: { [shiftKey(today, -60)]: 25, [shiftKey(today, -20)]: 48, [today]: 62 },
       },
+      {
+        name: "Meditate 30 days",
+        due: shiftKey(today, 12),
+        amount: 18,
+        target: 30,
+        unit: "days",
+        step: 1,
+        art: 7,
+        history: { [shiftKey(today, -12)]: 6, [today]: 18 },
+      },
     ],
     money: [
       { name: "Trip fund", amount: 6500, target: 10000, unit: "₹", step: 500, art: 4, history: { [today]: 6500 } },
     ],
-    content: [],
+    content: [
+      { name: "Post Trackiee reel", due: shiftKey(today, 6), done: false },
+    ],
     months: {},
     photos: [],
     notes: [
@@ -148,7 +188,16 @@ export function seedDemoDb() {
       rough: {},
       freeze: [shiftKey(today, -21)],
       carried: {},
-      reviews: {},
+      reviews: {
+        [sundayKey(7)]: {
+          answers: ["Kept the morning walks going", "Sleep was patchy", "", "", ""],
+          nextTop3: ["Finish the report", "Run 8 km", "Read daily"],
+        },
+        [sundayKey(14)]: {
+          answers: ["Best week this month", "", "", "", ""],
+          nextTop3: ["Save ₹2,000", "Meditate daily", ""],
+        },
+      },
     },
     theme: "trackiee",
     appearance: { mode: "auto", bg: "mountain", scene: "auto" },

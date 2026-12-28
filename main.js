@@ -23,6 +23,7 @@ import {
   plannerInput,
 } from "./planner.js";
 import { DEMO_KEY, isDemoURL, seedDemoDb, landingHTML } from "./demo.js";
+import { calendarView } from "./calendar.js";
 import {
   THEMES,
   MODES,
@@ -155,7 +156,8 @@ let today = now(),
   day = today,
   page = 0,
   filter = 0,
-  editing = false;
+  editing = false,
+  calView = "month"; // Round 7 calendar: month | week | day
 const init = {
   name: "",
   words: {},
@@ -194,7 +196,12 @@ if (!demo && !db.appearance) {
   const mirror = readMirror();
   if (mirror) {
     db.theme = mirror.theme;
-    db.appearance = { mode: mirror.mode, bg: mirror.bg, scene: mirror.scene };
+    db.appearance = {
+      mode: mirror.mode,
+      bg: mirror.bg,
+      scene: mirror.scene,
+      scrub: mirror.scrub,
+    };
   }
 }
 const appearanceState = () =>
@@ -203,11 +210,12 @@ const appearanceState = () =>
     mode: db.appearance?.mode,
     bg: db.appearance?.bg,
     scene: db.appearance?.scene,
+    scrub: db.appearance?.scrub,
   });
 function setAppearance(next) {
   const s = normalizeAppearance(next);
   db.theme = s.theme;
-  db.appearance = { mode: s.mode, bg: s.bg, scene: s.scene };
+  db.appearance = { mode: s.mode, bg: s.bg, scene: s.scene, scrub: s.scrub };
   applyAppearance(s, { mirror: !demo });
   save();
 }
@@ -275,7 +283,7 @@ const record = () =>
 const dailyAction =
   /^(tick|edit$|habit|task|water|sip|mood|sleep|steps|work|pl(pin|unpin|topcheck|rough|forgive|carry|nextadd))/;
 const dailyFields =
-  "#quick input,#quick button,#journal,[form=health],#health input,#health textarea,#health button,#top3add input,#top3add button,#braindump textarea,#braindump button,#review textarea,#review input,#review button";
+  "#quick input,#quick button,#journal,[form=health],#health input,#health textarea,#health button,#top3add input,#top3add button,#braindump textarea,#braindump button,#review textarea,#review input,#review button,#calquick,#calquick input,#calquick button";
 function rollover() {
   const current = now();
   if (current === today) return false;
@@ -715,82 +723,20 @@ function dueOn(k) {
   return db.goals.filter((g) => g.due === k);
 }
 function calendar() {
+  // Round 7: month/week/day calendar (calendar.js) with goals,
+  // tasks, habits, mood/journal and reviews all visible; the
+  // progress trend stays below the agenda for continuity.
   const month = day.slice(0, 7),
     start = month + "-01";
   const dates = Array.from(
     { length: new Date(year(), date(day).getMonth() + 1, 0).getDate() },
     (_, j) => shift(start, j),
   );
-  const cells = dates
-    .map((k) => {
-      const r = db.days[k],
-        due = dueOn(k),
-        count = r?.done.length || 0;
-      const pct =
-        (count / Math.max(r?.habits?.length ?? db.habits.length, 1)) * 100;
-      return btn(
-        "day" + k,
-        `<span style="--pct:${pct}%"><b>${date(k).getDate()}</b></span><em>${r?.tasks.length ? "<u></u>" : ""}${due.length ? "◆" : ""}</em>`,
-        day === k ? "chosen" : k === today ? "current" : "",
-        fmt(k) +
-          ", " +
-          count +
-          " habits, " +
-          (r?.tasks.length || 0) +
-          " tasks, " +
-          due.length +
-          " goals due",
-      );
-    })
-    .join("");
-  const grid = panel(
-    fmt(day, { month: "long", year: "numeric" }),
-    `<div class="calendar monthGrid">${"SMTWTFS"
-      .split("")
-      .map((c) => "<small>" + c + "</small>")
-      .join(
-        "",
-      )}${"<b></b>".repeat(date(start).getDay())}${cells}</div><div class="calKey"><span>◔ Habits</span><span>● Tasks</span><span>◆ Goal due</span></div>`,
-    switcher(btn("now", "Today")),
-  );
-  const due = dueOn(day);
-  const agenda = panel(
-    fmt(day),
-    due
-      .map((g) =>
-        btn(
-          "goals" + db.goals.indexOf(g),
-          "◆ " + esc(g.name) + " · " + goalRate(g) + "%",
-          "due",
-        ),
-      )
-      .join("") +
-      list("task", record().tasks) +
-      (!due.length && !record().tasks.length
-        ? "<small>No tasks or deadlines yet.</small>"
-        : "") +
-      btn("open", "Open daily tracker " + i("ArrowUpRight"), "link"),
-    tool("task", "Plus", "Add plan"),
-  );
-  const goals = panel(
-    i("Target") + "My goals",
-    db.goals
-      .map((g, n) => {
-        let p = goalRate(g);
-        return `<div class="goalLine">${btn("chart" + n, `<b class="dial" style="--pct:${p}%"><span>${p}%</span></b><span><strong>${esc(g.name)}</strong><small>${g.amount} / ${g.target} ${esc(g.unit)}${g.due ? " · Due " + fmt(g.due, { month: "short", day: "numeric", year: "numeric" }) : ""}</small></span>`, "goalSelect " + (metric === "g" + n ? "viewing" : ""))}${tool("goals" + n, "Pencil", "Edit " + g.name, "quiet")}</div>`;
-      })
-      .join("") +
-      (db.goals.length
-        ? btn("nav2", "Update progress " + i("ArrowUpRight"), "link")
-        : btn(
-            "goals",
-            sticker(4) +
-              "<span>Set your first goal<small>Choose a target and a deadline</small></span>",
-            "emptyGoal",
-          )),
-    tool("goals", "Plus", "New goal"),
-  );
-  return `<div class="reportBar"><strong>Monthly overview</strong>${btn("print", i("ArrowUpRight", 16) + "Print / PDF", "edit")}</div><div class="calLayout"><div>${grid}${agenda}</div><div>${trend(dates)}${goals}</div></div>`;
+  return calendarView({
+    db, day, today, view: calView, esc, btn, i, fmt, date, shift,
+    sticker, goalRate, isFrozen, isRough,
+    trend: () => trend(dates),
+  });
 }
 function trend(dates) {
   const options = {
@@ -1620,6 +1566,11 @@ document.addEventListener("click", (e) => {
     location.href = location.pathname + "?demo=1";
     return;
   }
+  if (a === "calview") {
+    calView = ["month", "week", "day"][j] || "month";
+    render();
+    return;
+  }
   if (a === "theme") {
     setAppearance({ ...appearanceState(), theme: THEMES[j]?.id });
     render();
@@ -1760,7 +1711,17 @@ document.addEventListener("click", (e) => {
     day =
       page === 5
         ? shift(day, n)
-        : key(new Date(year(), d.getMonth() + (page === 3 ? 12 : 1) * n, 1));
+        : page === 1 && calView === "week"
+          ? shift(day, 7 * n)
+          : page === 1 && calView === "day"
+            ? shift(day, n)
+            : key(
+                new Date(
+                  year(),
+                  d.getMonth() + (page === 3 ? 12 : 1) * n,
+                  page === 1 ? Math.min(d.getDate(), 28) : 1,
+                ),
+              );
   } else if (a === "edit") {
     filter = 0;
     editing = !editing;
@@ -1860,6 +1821,14 @@ app.onsubmit = (e) => {
     record().tasks.push({ name });
     delete record().draft;
   }
+  if (f.id === "calquick") {
+    // Round 7: add a task straight onto the selected calendar date
+    // (today or future; past days are read-only and hide the form).
+    let name = f.querySelector("input").value.trim();
+    if (!name || day < today) return;
+    (db.days[day] ??= emptyDay()).tasks.push({ name });
+    toast("Task added for " + fmt(day, { month: "short", day: "numeric" }));
+  }
   if (f.id === "health") Object.assign(record(), v);
   if (f.id === "reset") db.months[day.slice(0, 7)] = v;
   if (f.id === "settings") {
@@ -1867,7 +1836,7 @@ app.onsubmit = (e) => {
     db.words[year()] = v.word.trim();
     page = 0;
   }
-  if (save() && f.id !== "quick") toast("Saved");
+  if (save() && f.id !== "quick" && f.id !== "calquick") toast("Saved");
   render();
   if (f.id === "quick") $("#quick input").focus();
 };

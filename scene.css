@@ -421,3 +421,136 @@ body.still .walker { animation: none; }
       linear-gradient(180deg, transparent, #000 16% 80%, transparent);
   }
 }
+
+/* ============================================================
+   ROUND 7: draggable sun/moon — hold the orb and drag it across
+   the sky to scrub the time of day. Everything (grade, greeting,
+   UI surfaces) follows live via scene.js variables.
+   ============================================================ */
+.sceneFx .sceneOrb {
+  position: absolute; /* was an <i> before round 7; button needs it */
+  pointer-events: auto;
+  border: 0;
+  padding: 0;
+  cursor: grab;
+  touch-action: none; /* horizontal scrub never fights page scroll */
+  -webkit-tap-highlight-color: transparent;
+  z-index: 3;
+}
+.sceneFx .sceneOrb:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent, #076bef) 65%, transparent);
+}
+.sceneFx .sceneOrb.held {
+  cursor: grabbing;
+  transform: translate(-50%, -50%) scale(1.22);
+}
+/* While scrubbing, transitions would lag behind the finger: off. */
+:root[data-scrubbing="1"] .sceneFx .sceneOrb,
+:root[data-scrubbing="1"] .sceneFx i,
+:root[data-scrubbing="1"] .lakeArt,
+:root[data-scrubbing="1"] .pip,
+:root[data-scrubbing="1"] .homeTop {
+  transition: none;
+}
+:root[data-scrubbing="1"] { transition: none; }
+
+/* Time label riding above the orb while held / scrubbed. */
+.sceneTime {
+  position: absolute;
+  left: clamp(70px, var(--orb-left, var(--orb-x)), calc(100% - 70px));
+  top: var(--orb-y);
+  transform: translate(-50%, -215%);
+  z-index: 4;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #fff;
+  background: rgba(10, 28, 58, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(8px) saturate(1.4);
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+  box-shadow: 0 8px 22px rgba(6, 24, 54, 0.35);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+:root[data-scrubbing="1"] .sceneTime,
+:root[data-scrubbed="1"] .sceneTime { opacity: 1; }
+
+/* ↺ Auto chip under the orb whenever a manual time is pinned. */
+.sceneAuto {
+  position: absolute;
+  left: clamp(48px, var(--orb-left, var(--orb-x)), calc(100% - 48px));
+  top: var(--orb-y);
+  transform: translate(-50%, 105%);
+  z-index: 4;
+  pointer-events: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  font-size: 12px;
+  font-weight: 700;
+  color: #0b2a52;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(8px) saturate(1.4);
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+  box-shadow: 0 6px 16px rgba(6, 24, 54, 0.28);
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+:root[data-scrubbed="1"] .sceneAuto {
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.sceneAuto:hover { transform: translate(-50%, 105%) scale(1.07); }
+
+/* First-time discoverability hint; fades away, gone after 1st drag. */
+.sceneHint {
+  position: absolute;
+  left: clamp(64px, var(--orb-left, var(--orb-x)), calc(100% - 64px));
+  top: var(--orb-y);
+  transform: translate(-50%, 150%);
+  z-index: 4;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  color: #fff;
+  background: rgba(10, 28, 58, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: sceneHintPulse 2.2s ease-in-out 0.8s 3, sceneHintFade 1s ease 8s forwards;
+}
+@keyframes sceneHintPulse {
+  0%, 100% { transform: translate(-50%, 150%); }
+  50% { transform: translate(calc(-50% + 7px), 150%); }
+}
+@keyframes sceneHintFade { to { opacity: 0; } }
+:root[data-sun-hint="seen"] .sceneHint,
+:root[data-scrubbed="1"] .sceneHint,
+:root[data-scrubbing="1"] .sceneHint { display: none; }
+:root[data-orb="moon"] .sceneHint { content: none; }
+
+/* Landing phone mock: orb is decorative there, not a control. */
+.landTrail .sceneOrb,
+.landTrail .sceneTime,
+.landTrail .sceneAuto,
+.landTrail .sceneHint { pointer-events: none; }
+.landTrail .sceneTime,
+.landTrail .sceneAuto,
+.landTrail .sceneHint { display: none; }
+
+body.still .sceneHint { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sceneHint { animation: none; }
+  .sceneTime, .sceneAuto { transition: none; }
+}

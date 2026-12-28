@@ -15,7 +15,10 @@
 //   the timer pauses while hidden (battery-friendly).
 //
 // Mode rules (documented in CHANGES.md):
-// - Scene override (Theme studio "Scene" row) wins over everything —
+// - Round 7: dragging the sun/moon scrubs a manual hour (state.scrub)
+//   that wins over everything until reset to Auto (double-tap orb,
+//   the ↺ Auto chip, or Theme studio Auto). Untouched = pure clock.
+// - Scene override (Theme studio "Scene" row) wins over mode —
 //   it exists so Harshit can preview/demo any phase on demand.
 // - Night mode (or Starry bg) -> night scene with moon, any clock.
 // - Day mode -> the clock clamped into daylight: dawn/sunset still
@@ -45,6 +48,9 @@ export function phaseForHour(h) {
 // Resolve which clock hour the scene should render for a given
 // appearance state. `now` is injectable for tests.
 export function sceneHour(state = {}, now = new Date()) {
+  // Dragged sun/moon: a scrubbed hour is a manual preview of that
+  // exact time; it beats presets and mode until reset to Auto.
+  if (Number.isFinite(state.scrub)) return ((state.scrub % 24) + 24) % 24;
   if (OVERRIDE_HOUR[state.scene] != null) return OVERRIDE_HOUR[state.scene];
   const h = now.getHours() + now.getMinutes() / 60;
   if (state.bg === "starry" || state.mode === "night")
@@ -150,13 +156,35 @@ export function computeScene(state = {}, now = new Date()) {
   return { hour, phase: phaseForHour(hour), ...orbAt(hour), ...gradeAt(hour) };
 }
 
-export function updateScene(now = new Date()) {
+const PHASE_LABEL = {
+  dawn: "Dawn",
+  morning: "Morning",
+  afternoon: "Afternoon",
+  sunset: "Sunset",
+  night: "Night",
+};
+export function formatSceneHour(h) {
+  const hour = ((h % 24) + 24) % 24;
+  const hh = Math.floor(hour),
+    mm = Math.floor((hour - hh) * 60);
+  const ap = hh >= 12 ? "PM" : "AM";
+  const h12 = hh % 12 || 12;
+  return `${h12}:${String(mm).padStart(2, "0")} ${ap} · ${PHASE_LABEL[phaseForHour(hour)]}`;
+}
+
+export function updateScene(now = new Date(), forcedHour = null) {
   if (typeof document === "undefined") return null;
   const root = document.documentElement;
   const state = {
     mode: root.dataset.modeChoice || "auto",
     bg: root.dataset.bg || "mountain",
     scene: root.dataset.sceneChoice || "auto",
+    scrub:
+      forcedHour != null
+        ? forcedHour
+        : root.dataset.scrubHour != null
+          ? parseFloat(root.dataset.scrubHour)
+          : null,
   };
   const s = computeScene(state, now);
   root.dataset.phase = s.phase;
@@ -198,13 +226,142 @@ export function updateScene(now = new Date()) {
     `brightness(${(0.58 + 0.44 * s.bright).toFixed(3)}) saturate(${s.sat.toFixed(3)}) sepia(${(s.warm * 0.5).toFixed(3)}) hue-rotate(${(s.hue * 1.1).toFixed(1)}deg)`,
   );
   style.setProperty("--pip-shadow", (0.32 + s.dim * 0.5).toFixed(3));
+  // Round 7 scrubber chrome: time label, ↺ Auto chip, hint, and the
+  // orb's slider semantics all track the displayed hour.
+  const scrubbed = state.scrub != null && Number.isFinite(state.scrub);
+  root.dataset.scrubbed = scrubbed ? "1" : "";
+  const label = formatSceneHour(s.hour);
+  for (const el of document.querySelectorAll(".sceneOrb")) {
+    el.setAttribute("aria-valuenow", s.hour.toFixed(2));
+    el.setAttribute("aria-valuetext", label);
+    el.setAttribute(
+      "aria-label",
+      `Drag the ${s.orb} to change the time of day. Now showing ${label}. Double-tap to return to real time.`,
+    );
+  }
+  for (const el of document.querySelectorAll(".sceneTime")) el.textContent = label;
+  for (const el of document.querySelectorAll(".sceneHint"))
+    el.textContent = s.orb === "moon" ? "Drag the moon 🌙" : "Drag the sun ☀️";
   return s;
 }
 
 // Overlay markup injected inside every climb scene (climb.js).
-// Layers sit above the artwork, below the SVG trail + Pip, so text,
-// markers and Pip stay readable in every phase. pointer-events:none.
-export const sceneFxHTML = `<div class="sceneFx" aria-hidden="true"><i class="sceneSky"></i><i class="sceneDim"></i><i class="sceneWarm"></i><i class="sceneAurora"></i><i class="sceneStars"></i><i class="sceneHaze"></i><i class="sceneOrb"></i><i class="sceneGlow"></i></div>`;
+// Grade layers sit above the artwork, below the SVG trail + Pip, so
+// text, markers and Pip stay readable in every phase. Round 7: the
+// orb itself is a real slider button — hold and drag it left/right
+// to scrub the time of day; the whole sky/UI follows live.
+export const sceneFxHTML = `<div class="sceneFx"><i class="sceneSky" aria-hidden="true"></i><i class="sceneDim" aria-hidden="true"></i><i class="sceneWarm" aria-hidden="true"></i><i class="sceneAurora" aria-hidden="true"></i><i class="sceneStars" aria-hidden="true"></i><i class="sceneHaze" aria-hidden="true"></i><i class="sceneGlow" aria-hidden="true"></i><button type="button" class="sceneOrb" role="slider" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="24" aria-label="Drag the sun to change the time of day"></button><span class="sceneTime" aria-hidden="true"></span><button type="button" class="sceneAuto" aria-label="Back to real time (Auto)">↺ Auto</button><span class="sceneHint" aria-hidden="true">Drag the sun ☀️</span></div>`;
+
+// Persist/reset go through appearance.js (db-backed in the app,
+// mirror on landing, demo-isolated) via a CustomEvent, so this
+// module never touches storage itself.
+const emitScrub = (hour) =>
+  document.dispatchEvent(
+    new CustomEvent("trackiee-scrub", { detail: { hour } }),
+  );
+
+function initOrbDrag() {
+  const root = document.documentElement;
+  let drag = null;
+  const currentHour = () =>
+    parseFloat(root.dataset.sceneHour || "12") || 12;
+  const sceneWidth = (orb) =>
+    orb.closest(".snowScene")?.getBoundingClientRect().width ||
+    orb.closest(".sceneFx")?.getBoundingClientRect().width ||
+    innerWidth;
+  const hintSeen = () => {
+    try {
+      return localStorage.getItem("trackiee-sun-hint") === "1";
+    } catch {
+      return false;
+    }
+  };
+  if (hintSeen()) root.dataset.sunHint = "seen";
+  const dismissHint = () => {
+    root.dataset.sunHint = "seen";
+    // UI preference only; never written from the demo so demo play
+    // cannot touch anything belonging to the real account.
+    if (!/[?&]demo=(1|true)/.test(location.search)) {
+      try {
+        localStorage.setItem("trackiee-sun-hint", "1");
+      } catch {}
+    }
+  };
+
+  document.addEventListener("pointerdown", (e) => {
+    const orb = e.target.closest(".sceneOrb");
+    if (!orb || orb.closest(".landTrail")) return;
+    e.preventDefault();
+    drag = {
+      id: e.pointerId,
+      orb,
+      startX: e.clientX,
+      startHour: currentHour(),
+      hour: currentHour(),
+      width: Math.max(240, sceneWidth(orb)),
+      moved: false,
+    };
+    try {
+      orb.setPointerCapture(e.pointerId);
+    } catch {}
+    root.dataset.scrubbing = "1";
+    orb.classList.add("held");
+    updateScene(new Date(), drag.hour);
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    // Delta scrub: dragging across the scene width sweeps ~20 hours,
+    // so the orb rides its arc and wraps dawn↔night seamlessly.
+    const dx = e.clientX - drag.startX;
+    if (Math.abs(dx) > 3) drag.moved = true;
+    drag.hour = drag.startHour + (dx / drag.width) * 20;
+    updateScene(new Date(), drag.hour);
+  });
+  const endDrag = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { hour, moved, orb } = drag;
+    drag = null;
+    delete root.dataset.scrubbing;
+    orb.classList.remove("held");
+    if (moved) {
+      dismissHint();
+      emitScrub(((hour % 24) + 24) % 24); // persist manual preview
+    } else {
+      updateScene(); // plain tap: nothing changes
+    }
+  };
+  document.addEventListener("pointerup", endDrag);
+  document.addEventListener("pointercancel", endDrag);
+
+  // Double-click / double-tap the orb, or tap ↺ Auto: real time back.
+  document.addEventListener("dblclick", (e) => {
+    if (e.target.closest(".sceneOrb")) {
+      e.preventDefault();
+      emitScrub(null);
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".sceneAuto")) emitScrub(null);
+  });
+
+  // Keyboard: focus the orb, ←/→ scrub 15 min (Shift = 1 hour),
+  // Home/End jump to dawn/night, 0 or Esc returns to Auto.
+  document.addEventListener("keydown", (e) => {
+    const orb = e.target.closest?.(".sceneOrb");
+    if (!orb || orb.closest(".landTrail")) return;
+    const step = e.shiftKey ? 1 : 0.25;
+    let hour = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") hour = currentHour() + step;
+    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") hour = currentHour() - step;
+    else if (e.key === "Home") hour = 6.6;
+    else if (e.key === "End") hour = 22.2;
+    else if (e.key === "0" || e.key === "Escape") return emitScrub(null);
+    else return;
+    e.preventDefault();
+    dismissHint();
+    emitScrub(((hour % 24) + 24) % 24);
+  });
+}
 
 if (typeof document !== "undefined") {
   updateScene();
@@ -222,6 +379,7 @@ if (typeof document !== "undefined") {
     }
   });
   start();
+  initOrbDrag();
   // Exposed for headless tests / debugging; harmless in production.
-  window.__trackieeScene = { computeScene, updateScene, phaseForHour, uiModeFor, greetingFor };
+  window.__trackieeScene = { computeScene, updateScene, phaseForHour, uiModeFor, greetingFor, formatSceneHour };
 }

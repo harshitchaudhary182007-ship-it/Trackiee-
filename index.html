@@ -34,8 +34,10 @@
         var scene = (a && a.scene) || "auto";
         var mode = (a && a.mode) || "auto";
         var bg = (a && a.bg) || "mountain";
+        var scrub = a && typeof a.scrub === "number" ? a.scrub : null;
         var hour =
-          scene === "dawn" ? 6.6
+          scrub != null ? scrub
+          : scene === "dawn" ? 6.6
           : scene === "day" ? 13
           : scene === "sunset" ? 18.3
           : scene === "night" ? 22.2
@@ -48,6 +50,7 @@
         r.dataset.bg = bg;
         r.dataset.sceneChoice = scene;
         r.dataset.modeChoice = mode;
+        if (scrub != null) r.dataset.scrubHour = String(scrub);
         r.dataset.phase =
           hour >= 5 && hour < 8 ? "dawn"
           : hour >= 8 && hour < 12 ? "morning"
