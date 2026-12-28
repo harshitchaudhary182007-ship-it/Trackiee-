@@ -284,3 +284,140 @@ body.still .lakeArt {
 @media (prefers-reduced-transparency: reduce) {
   .sceneHaze, .sceneAurora { display: none; }
 }
+
+/* ============================================================
+   ROUND 6: hero quality fix.
+   Harshit's verdict on round 5: night preview = dark boxed band
+   over a light app, image pasted in, Pip a sticker, theme button
+   invisible. Fixes: UI follows the scene (scene.js), the hero
+   melts edge-to-edge into a phase-matched sky, Pip is graded /
+   shadowed / slope-tilted into the picture.
+   ============================================================ */
+@property --scene-edge { syntax: "<color>"; inherits: true; initial-value: #a4d6ff; }
+@property --scene-edge-low { syntax: "<color>"; inherits: true; initial-value: #e2f3ff; }
+:root {
+  --scene-edge: #a4d6ff;
+  --scene-edge-low: #e2f3ff;
+  --pip-filter: none;
+  --pip-shadow: 0.35;
+  transition: --scene-edge 1.2s ease, --scene-edge-low 1.2s ease;
+}
+
+/* Whole-app phase tint: sunset/dawn warm the page + header too,
+   night is already full night UI via data-mode (scene.js sync). */
+:root[data-phase="sunset"] { --page: #fff0e2; --surface: #fffaf3; }
+:root[data-phase="dawn"] { --page: #fdf1ea; --surface: #fffaf6; }
+:root[data-phase="sunset"] header {
+  background: linear-gradient(115deg, #fff7ecf2, #ffe7d6e8);
+}
+:root[data-phase="dawn"] header {
+  background: linear-gradient(115deg, #fff8f2f2, #ffe9e2e8);
+}
+header { transition: background 1s ease; }
+
+/* ---------- Hero melts into the page ---------- */
+/* Phase sky fills the full hero width behind the artwork, so at
+   any viewport (incl. >1920) the sides are sky, never dark pillars. */
+.homeTop {
+  background: linear-gradient(
+    180deg,
+    var(--scene-edge),
+    var(--scene-edge-low) 68%,
+    var(--page, #ecf4ff)
+  );
+}
+:root[data-phase="night"] .homeTop {
+  background: linear-gradient(
+    180deg,
+    var(--scene-edge),
+    var(--scene-edge-low) 68%,
+    var(--page, #0a1628)
+  );
+}
+.homeTop:after {
+  height: 18%;
+  z-index: 1;
+  background: linear-gradient(transparent, var(--page, #ecf4ff));
+}
+.panorama {
+  width: min(100%, 1920px);
+  z-index: 0;
+}
+.wrap.homeInner { z-index: 2; }
+/* Artwork + grade overlays fade at every edge into the sky/page:
+   no rectangle, no hard vertical seam, bottom melts into cards. */
+.panorama .lakeArt,
+.panorama .lakeScene .sceneFx {
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent, #000 4.5% 95.5%, transparent),
+    linear-gradient(180deg, transparent, #000 10% 82%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 4.5% 95.5%, transparent),
+    linear-gradient(180deg, transparent, #000 10% 82%, transparent);
+  mask-composite: intersect;
+}
+/* Round 4 double-dimmed the night panorama; the scene grade is
+   the single source now, so night stays vivid, not muddy. */
+:root[data-mode="night"] .panorama { filter: none; }
+/* Goals scene: left fade matches the card surface in every mode. */
+.snowScene:before {
+  background: linear-gradient(90deg, var(--surface, #fff), transparent);
+  z-index: 2;
+}
+.expedition .sceneFx {
+  -webkit-mask-image: linear-gradient(180deg, #000 86%, transparent);
+  mask-image: linear-gradient(180deg, #000 86%, transparent);
+}
+
+/* ---------- Pip belongs in the scene ---------- */
+.snowScene .walker {
+  transform: translate(-50%, -93%) rotate(var(--pip-tilt, 0deg));
+  animation: pipBob 2.8s ease-in-out infinite;
+}
+.panorama .snowScene .walker { width: clamp(84px, 11.5%, 140px); }
+@keyframes pipBob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -2.5px; }
+}
+.hiking .walker { animation-duration: 0.36s; }
+/* Contact shadow right under the feet (feet sit at 93% of the box),
+   deepening after dark via --pip-shadow from scene.js. */
+.walker:before {
+  bottom: 4.4%;
+  left: 15%;
+  width: 70%;
+  height: 7.5%;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse,
+    rgba(16, 44, 92, var(--pip-shadow, 0.35)),
+    transparent 70%
+  );
+  filter: blur(2px);
+  transform: rotate(-4deg);
+}
+.pip {
+  z-index: 1;
+  filter: var(--pip-filter) drop-shadow(0 2px 2px rgba(16, 52, 110, 0.18));
+  transition: filter 1.2s ease;
+}
+body.still .walker { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .walker { animation: none; }
+  :root { transition: none; }
+}
+@media (max-width: 760px) {
+  .panorama .snowScene .walker { width: clamp(58px, 16.5%, 86px); }
+  /* Copy sits above the scene on mobile: melt the scene top into
+     the phase sky behind the greeting, bottom into the page. */
+  .panorama .lakeArt,
+  .panorama .lakeScene .sceneFx {
+    -webkit-mask-image:
+      linear-gradient(90deg, transparent, #000 5% 95%, transparent),
+      linear-gradient(180deg, transparent, #000 16% 80%, transparent);
+    mask-image:
+      linear-gradient(90deg, transparent, #000 5% 95%, transparent),
+      linear-gradient(180deg, transparent, #000 16% 80%, transparent);
+  }
+}

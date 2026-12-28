@@ -23,27 +23,39 @@
       // the app re-applies from db right after load. Demo is excluded:
       // it always starts from its own seeded appearance.
       try {
-        if (!/[?&]demo=(1|true)/.test(location.search)) {
-          var a = JSON.parse(
-            localStorage.getItem("trackiee-appearance-v1") || "null",
-          );
-          if (a) {
-            var r = document.documentElement;
-            r.dataset.theme = a.theme || "trackiee";
-            r.dataset.bg = a.bg || "mountain";
-            r.dataset.sceneChoice = a.scene || "auto";
-            r.dataset.modeChoice = a.mode || "day";
-            r.dataset.mode =
-              a.bg === "starry" || a.mode === "night"
-                ? "night"
-                : a.mode === "auto" &&
-                    matchMedia("(prefers-color-scheme: dark)").matches
-                  ? "night"
-                  : "day";
-            r.style.colorScheme =
-              r.dataset.mode === "night" ? "dark" : "light";
-          }
-        }
+        // Round 6: scene + UI follow the clock by default; a pinned
+        // scene preview brings its matching UI. Paint that first.
+        var r = document.documentElement;
+        var a = /[?&]demo=(1|true)/.test(location.search)
+          ? null
+          : JSON.parse(localStorage.getItem("trackiee-appearance-v1") || "null");
+        var now = new Date();
+        var h = now.getHours() + now.getMinutes() / 60;
+        var scene = (a && a.scene) || "auto";
+        var mode = (a && a.mode) || "auto";
+        var bg = (a && a.bg) || "mountain";
+        var hour =
+          scene === "dawn" ? 6.6
+          : scene === "day" ? 13
+          : scene === "sunset" ? 18.3
+          : scene === "night" ? 22.2
+          : bg === "starry" || mode === "night"
+            ? h >= 19.5 || h < 5 ? h : 22.2
+            : mode === "day"
+              ? h >= 5 && h < 19.5 ? h : 10.5
+              : h;
+        r.dataset.theme = (a && a.theme) || "trackiee";
+        r.dataset.bg = bg;
+        r.dataset.sceneChoice = scene;
+        r.dataset.modeChoice = mode;
+        r.dataset.phase =
+          hour >= 5 && hour < 8 ? "dawn"
+          : hour >= 8 && hour < 12 ? "morning"
+          : hour >= 12 && hour < 17 ? "afternoon"
+          : hour >= 17 && hour < 19.5 ? "sunset"
+          : "night";
+        r.dataset.mode = r.dataset.phase === "night" ? "night" : "day";
+        r.style.colorScheme = r.dataset.mode === "night" ? "dark" : "light";
       } catch (e) {}
     </script>
     <link rel="manifest" href="./app.webmanifest" />

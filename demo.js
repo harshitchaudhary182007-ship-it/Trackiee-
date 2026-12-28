@@ -151,7 +151,7 @@ export function seedDemoDb() {
       reviews: {},
     },
     theme: "trackiee",
-    appearance: { mode: "day", bg: "mountain", scene: "auto" },
+    appearance: { mode: "auto", bg: "mountain", scene: "auto" },
     demoSeedDay: today,
   };
 }

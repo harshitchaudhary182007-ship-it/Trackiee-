@@ -10,7 +10,7 @@
 // The picker sheet is appended to <body>, outside #app, so app re-renders
 // never close it and live preview is instant.
 
-import { SCENE_CHOICES, updateScene } from "./scene.js";
+import { SCENE_CHOICES, updateScene, uiModeFor } from "./scene.js";
 
 export const APPEARANCE_KEY = "trackiee-appearance-v1";
 export { SCENE_CHOICES };
@@ -48,27 +48,20 @@ const pick = (list, id, fallback) =>
 export function normalizeAppearance(state = {}) {
   return {
     theme: pick(THEMES, state.theme, "trackiee"),
-    mode: pick(MODES, state.mode, "day"),
+    // Round 6: Auto is the default — the clock drives scene + UI,
+    // the user never has to change anything.
+    mode: pick(MODES, state.mode, "auto"),
     bg: pick(BACKGROUNDS, state.bg, "mountain"),
     // Round 5: hero-scene preview override; "auto" = real clock.
     scene: pick(SCENE_CHOICES, state.scene, "auto"),
   };
 }
 
-const systemNight = () =>
-  typeof matchMedia === "function" &&
-  matchMedia("(prefers-color-scheme: dark)").matches;
-
-// Starry is a night background: it renders with night surfaces even in
-// Day mode, otherwise dark headings would sit on a near-black sky.
-export const effectiveMode = (mode, bg) =>
-  bg === "starry"
-    ? "night"
-    : mode === "auto"
-      ? systemNight()
-        ? "night"
-        : "day"
-      : mode;
+// Effective UI day/night always matches the displayed scene
+// (round 6): Auto follows the clock, a scene preview brings its
+// matching UI with it, Starry/Night are night, Day is day.
+export const effectiveMode = (mode, bg, scene = "auto") =>
+  uiModeFor({ mode: mode || "auto", bg, scene });
 
 export function readMirror() {
   try {
@@ -92,7 +85,7 @@ export function writeMirror(state) {
 // Returns the normalized state plus the effective day/night mode.
 export function applyAppearance(state, { mirror = false } = {}) {
   const s = normalizeAppearance(state);
-  const eff = effectiveMode(s.mode, s.bg);
+  const eff = effectiveMode(s.mode, s.bg, s.scene);
   const root = document.documentElement;
   root.dataset.theme = s.theme;
   root.dataset.mode = eff;
@@ -122,8 +115,9 @@ export function applyTheme(id) {
 
 const paletteIcon = `<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><circle cx="13.5" cy="6.5" r="1" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1" fill="currentColor"/><circle cx="6.5" cy="12.5" r="1" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>`;
 
+// Round 6: labelled pill — an unlabelled icon was too easy to miss.
 export const themeButtonHTML = (cls = "") =>
-  `<button type="button" class="appearBtn ${cls}" data-appear-open aria-label="Theme, day/night and background" title="Theme">${paletteIcon}</button>`;
+  `<button type="button" class="appearBtn ${cls}" data-appear-open aria-label="Theme, day/night and background" title="Theme">${paletteIcon}<span>Theme</span></button>`;
 
 // Registered by main.js (db-backed). Defaults to the landing mirror.
 let handler = null;
@@ -170,7 +164,7 @@ function sheetHTML(s) {
     <h3>Theme</h3><div class="appearThemes">${themeBtns}</div>
     <h3>Background</h3><div class="appearBgs">${bgBtns}</div>
     <h3>Mountain scene</h3><div class="appearModes appearScenes">${sceneBtns}</div>
-    <small class="appearHint">Auto follows your clock — sunrise, moving sun, sunset, then moon &amp; stars. Pick one to preview it anytime.</small>
+    <small class="appearHint">Auto follows your clock on its own — dawn, afternoon, evening, then moon &amp; stars, with the whole app matching. Pick a scene only to preview it; Auto brings real time back.</small>
   </section>`;
 }
 
@@ -206,15 +200,12 @@ if (typeof document !== "undefined") {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeSheet();
   });
-  // Auto mode follows the system live.
+  // Auto follows the clock (scene.js re-checks every minute and
+  // flips scene + UI together); system scheme changes just refresh.
   if (typeof matchMedia === "function") {
     matchMedia("(prefers-color-scheme: dark)").addEventListener?.(
       "change",
-      () => {
-        const s = getState();
-        if (s.mode === "auto") applyAppearance(s);
-        updateScene();
-      },
+      () => updateScene(),
     );
   }
   // Landing/gate: reflect the saved mirror as soon as we load.

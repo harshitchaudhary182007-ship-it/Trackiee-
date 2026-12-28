@@ -482,26 +482,29 @@ function render(step = false) {
   stopClimb();
   document.body.classList.toggle("onGoals", page === 2);
   document.body.classList.toggle("still", db.motion === false);
-  const h = new Date().getHours(),
+  // Appearance first: it resolves the displayed scene phase (clock
+  // or preview), so the greeting always matches what is on screen.
+  applyAppearance(appearanceState());
+  const phase = document.documentElement.dataset.phase || "morning",
+    sceneHour = parseFloat(document.documentElement.dataset.sceneHour || "10"),
+    greetWord =
+      phase === "dawn" || phase === "morning"
+        ? "morning"
+        : phase === "afternoon"
+          ? "afternoon"
+          : phase === "sunset"
+            ? "evening"
+            : sceneHour >= 21 || sceneHour < 5
+              ? "night"
+              : "evening",
     name = db.name ? ", " + esc(db.name) : "";
   const heading = page
     ? menus[page]
     : day === today
-      ? "Good " +
-        (h < 5
-          ? "night"
-          : h < 12
-            ? "morning"
-            : h < 17
-              ? "afternoon"
-              : h < 21
-                ? "evening"
-                : "night") +
-        name
+      ? "Good " + greetWord + name
       : fmt(day, { weekday: "long" }) + "'s plan";
   const word = db.words[year()] || "Growth";
   const dateLine = `${btn("nav1", i("CalendarDays", 17) + fmt(day, { weekday: "long", month: "long", day: "numeric", year: "numeric" }), "date")}${day !== today ? btn("now", "Today", "chip") : ""}`;
-  applyAppearance(appearanceState());
   document.body.classList.toggle("demoMode", demo);
   const demoBanner = demo
     ? `<div class="demoBanner"><span class="demoTag">DEMO</span><span>You're exploring Trackiee — tap around, tick things. Nothing is saved to an account.</span>${btn("demoget", "Get Trackiee", "demoGet")}${btn("demoexit", "Exit demo")}</div>`
@@ -1312,7 +1315,7 @@ function themePicker() {
       ),
     ).join("")}</div>
     <button type="button" class="primary appearStudioBtn" data-appear-open>🎨 Day/Night + backgrounds</button>
-    <small class="appearSummary">Now: ${modeName} mode · ${bgName} background. Accents change; Pip and the mountain stay. The 🎨 button in the top bar opens this anywhere.</small>`,
+    <small class="appearSummary">Now: ${modeName} mode · ${bgName} background. Auto follows your clock — dawn, afternoon, evening and night arrive on their own. The 🎨 Theme button in the top bar opens this anywhere.</small>`,
   );
 }
 function preferences() {

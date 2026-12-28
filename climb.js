@@ -113,6 +113,19 @@ function setLocation(scene, p) {
     walker = scene.querySelector(".walker");
   walker.style.left = (100 * x) / ridge.width + "%";
   walker.style.top = (100 * y) / ridge.height + "%";
+  // Lean into the slope (round 6): Pip tilts with the trail angle so
+  // he reads as climbing the hill, not pasted over it. The scene box
+  // is wider than tall, so correct the angle for aspect.
+  const [nx, ny] = position(Math.min(1, p + 0.01), ridge),
+    slope = Math.atan2(
+      ((y - ny) / ridge.height) * scene.clientHeight,
+      ((nx - x) / ridge.width) * scene.clientWidth,
+    );
+  walker.style.setProperty(
+    "--pip-tilt",
+    (-Math.max(0, Math.min(0.42, slope)) * 0.32 * (180 / Math.PI)).toFixed(2) +
+      "deg",
+  );
   scene.dataset.level = p;
   // Match each curve length to the section traveled.
   const trail = scene.querySelector(".trackLine");
