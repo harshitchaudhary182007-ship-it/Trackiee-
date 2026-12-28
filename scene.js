@@ -279,13 +279,9 @@ function initOrbDrag() {
   if (hintSeen()) root.dataset.sunHint = "seen";
   const dismissHint = () => {
     root.dataset.sunHint = "seen";
-    // UI preference only; never written from the demo so demo play
-    // cannot touch anything belonging to the real account.
-    if (!/[?&]demo=(1|true)/.test(location.search)) {
-      try {
-        localStorage.setItem("trackiee-sun-hint", "1");
-      } catch {}
-    }
+    try {
+      localStorage.setItem("trackiee-sun-hint", "1");
+    } catch {}
   };
 
   document.addEventListener("pointerdown", (e) => {

@@ -22,7 +22,7 @@ import {
   plannerSubmit,
   plannerInput,
 } from "./planner.js";
-import { DEMO_KEY, isDemoURL, seedDemoDb, landingHTML } from "./demo.js";
+import { landingHTML } from "./demo.js";
 import { calendarView } from "./calendar.js";
 import { xpStats, waterCard, sleepCard, growthCard, rhythmCard, roomsCard, bodyRow } from "./bento.js";
 import {
@@ -173,27 +173,18 @@ const init = {
   photos: [],
   planner: { top3: {}, rough: {}, freeze: [], carried: {}, reviews: {} },
 };
-// Demo mode (?demo=1): fully isolated. Separate storage key, fresh seed
-// each day, no cloud object (so no sync / member / purchase access), and
-// a stub leaderboard so demo ticks never touch a real rank identity.
-const demo = isDemoURL() || window.trackieeDemo === true;
-const cloud = demo ? undefined : window.trackieeCloud;
-const storage = demo ? DEMO_KEY : (cloud?.sync.storage ?? "trackiee-v1");
+// Round 10: live demo removed — ?demo=1 is ignored and the normal
+// landing/sign-in/app loads. Demo seed code in demo.js is dormant.
+const cloud = window.trackieeCloud;
+const storage = cloud?.sync.storage ?? "trackiee-v1";
 let db = init;
 try {
   db = JSON.parse(localStorage.getItem(storage)) || init;
 } catch {}
-if (demo && db.demoSeedDay !== now()) {
-  db = seedDemoDb();
-  try {
-    localStorage.setItem(storage, JSON.stringify(db));
-  } catch {}
-}
 ensurePlanner(db);
 // Round 4 appearance: db.theme (existing) + db.appearance {mode,bg}.
-// Real app adopts the landing mirror once; demo never reads/writes it,
-// so playing with themes in the demo cannot touch real preferences.
-if (!demo && !db.appearance) {
+// The app adopts the landing mirror once.
+if (!db.appearance) {
   const mirror = readMirror();
   if (mirror) {
     db.theme = mirror.theme;
@@ -217,7 +208,7 @@ function setAppearance(next) {
   const s = normalizeAppearance(next);
   db.theme = s.theme;
   db.appearance = { mode: s.mode, bg: s.bg, scene: s.scene, scrub: s.scrub };
-  applyAppearance(s, { mirror: !demo });
+  applyAppearance(s, { mirror: true });
   save();
 }
 registerAppearance({
@@ -227,28 +218,16 @@ registerAppearance({
     if (page === 10) render(); // keep Settings picker in sync
   },
 });
-applyAppearance(appearanceState(), { mirror: !demo });
+applyAppearance(appearanceState(), { mirror: true });
 if (db.goals.some((g) => !g.history)) {
   for (const g of db.goals) if (!g.history) logGoal(g);
   try {
     localStorage.setItem(storage, JSON.stringify(db));
   } catch {}
 }
-const ranks = demo
-  ? {
-      changed() {},
-      sync() {},
-      action: () => false,
-      view: () =>
-        panel(
-          i("Award") + "Global leaderboard",
-          "<p>The leaderboard is for Trackiee members. In the demo you can climb freely — nothing here is saved or shared.</p>" +
-            btn("demoget", "Get Trackiee", "primary"),
-          "",
-          "rankPanel",
-        ),
-    }
-  : ranking({ btn, panel, i, today: now, storage, initial: init });
+// Round 10: leaderboard UI removed. Ranking/score sync stays dormant
+// in the background so member data and cloud sync are untouched.
+const ranks = ranking({ btn, panel, i, today: now, storage, initial: init });
 let timer;
 function toast(message) {
   const el = $("output");
@@ -326,7 +305,6 @@ const menus = [
   "Vision board",
   "Monthly reset",
   "Settings",
-  "Leaderboard",
 ];
 const symbols = [
   "Sun",
@@ -340,7 +318,6 @@ const symbols = [
   "Images",
   "RefreshCw",
   "Settings",
-  "Award",
 ];
 const moods = ["Awful", "Bad", "Okay", "Good", "Great"];
 const shades = ["#d6eaff", "#abd4ff", "#70b5ff", "#2885ff", "#0745ae"];
@@ -401,12 +378,6 @@ function todayHeader(heading, word, dateLine) {
       "Edit word for " + year(),
     ),
     btn("badges", i("Award", 16) + "Badges", "chip"),
-    btn(
-      "nav11",
-      i("ChartNoAxesColumn", 16) + "Ranks",
-      "chip",
-      "Global leaderboard",
-    ),
   ].join("");
   return `<section class="homeTop">
  <div class="homeInner wrap">
@@ -426,8 +397,6 @@ function todayHeader(heading, word, dateLine) {
  ${!tasks && !locked() ? btn("task", i("Plus", 14) + "Add task", "instantTask") : btn("findtasks", tasksDone + "/" + tasks + " tasks", "", "Jump to tasks")}
  ${rough && total ? `<span>· ${target} steps = summit today</span>` : ""}
  </div></div>
- ${btn("preview", i("Play", 16) + "<span>Preview climb</span>", "playClimb", "Preview daily climb")}
- ${btn("plshare", "📸", "playClimb plShareBtn", "Share progress card")}
  </div>
  </div></div>
  <div class="panorama">${climbScene(true)}</div>
@@ -451,14 +420,6 @@ function dailyInteraction(a) {
           : left + " steps to go!";
     clearTimeout(speechTimer);
     speechTimer = setTimeout(() => (bubble.textContent = ""), 2400);
-    return true;
-  }
-  if (a === "preview") {
-    if (scene.classList.contains("previewing")) render();
-    else {
-      travel({ from: 0, to: dailyProgress().level, db, preview: true });
-      $(".playClimb").setAttribute("aria-label", "Stop preview");
-    }
     return true;
   }
   if (a === "findhabits" || a === "findtasks") {
@@ -520,11 +481,8 @@ function render(step = false) {
       : fmt(day, { weekday: "long" }) + "'s plan";
   const word = db.words[year()] || "Growth";
   const dateLine = `${btn("nav1", i("CalendarDays", 17) + fmt(day, { weekday: "long", month: "long", day: "numeric", year: "numeric" }), "date")}${day !== today ? btn("now", "Today", "chip") : ""}`;
-  document.body.classList.toggle("demoMode", demo);
-  const demoBanner = demo
-    ? `<div class="demoBanner"><span class="demoTag">DEMO</span><span>You're exploring Trackiee — tap around, tick things. Nothing is saved to an account.</span>${btn("demoget", "Get Trackiee", "demoGet")}${btn("demoexit", "Exit demo")}</div>`
-    : "";
-  app.innerHTML = `${demoBanner}<header><div class="wrap bar">${btn("nav0", '<img src="./192.png" alt="">Trackiee', "brand")}
+  if (page > 10) page = 0; // removed routes (e.g. old leaderboard) fall back to Today
+  app.innerHTML = `<header><div class="wrap bar">${btn("nav0", '<img src="./192.png" alt="">Trackiee', "brand")}
 <nav>${menus
     .slice(0, 5)
     .map((m, n) =>
@@ -543,7 +501,7 @@ function render(step = false) {
 <div class="line">${btn("nav3", i("Flame", 18) + streak() + " day streak", "chip", "View year in dots")}${btn("nav10", i("Sparkles", 17) + esc(word), "chip", "Edit word for " + year())}</div></section>`
       : todayHeader(heading, word, dateLine)
   }
-<div class="body">${[dashboard, calendar, targets, dots, more, health, finances, content, board, reset, settings, ranks.view][page]()}</div></main>`;
+<div class="body">${[dashboard, calendar, targets, dots, more, health, finances, content, board, reset, settings][page]()}</div></main>`;
   if (locked() && [0, 1, 5].includes(page)) {
     $(".body").insertAdjacentHTML(
       "afterbegin",
@@ -871,7 +829,6 @@ function targets() {
  <h1 aria-live="polite">${percent(p)}%</h1>
  <strong>${caption}</strong>
  <p>Every goal counts equally. Each step moves Pip higher.</p>
- ${btn("preview", i("Play", 16) + "<span>Preview climb</span>", "watch")}
  </div>${climbScene()}</section>
  <div class="goalsToolbar"><h2>${goals.length ? "My goals" : "Pick a starter goal"}</h2>${goals.length ? filters : ""}</div>
  <div class="goalGrid">${goals.length ? cards || '<p class="noGoals">' + (goalFilter === 1 ? "All your goals are complete." : "No completed goals yet.") + "</p>" : ideas.map((g, j) => btn("starter" + j, sticker(g.art) + "<span><strong>" + g.name + "</strong><small>Customize this goal</small></span>" + i("ChevronRight", 18), "starterGoal")).join("")}</div></div>`;
@@ -890,11 +847,6 @@ function selectGoalAction(a, j) {
   if (!scene) return false;
   if (a === "pip") {
     wave(scene, db.sound !== false);
-    return true;
-  }
-  if (a === "preview") {
-    if (scene.classList.contains("previewing")) render();
-    else travel({ from: 0, to: elevation(db.goals), db, preview: true });
     return true;
   }
   if (!["goalsplus", "goalsminus", "finishgoal"].includes(a)) return false;
@@ -970,7 +922,6 @@ function more() {
     "Photos & inspiration",
     "Reflect & refocus",
     "Profile, sound & motion",
-    "Your global rank",
   ];
   return (
     '<div class="library">' +
@@ -979,7 +930,7 @@ function more() {
       .map((m, n) =>
         btn(
           "nav" + (n + 5),
-          sticker([9, 4, 2, 8, 7, 10, 0][n]) +
+          sticker([9, 4, 2, 8, 7, 10][n]) +
             "<span><strong>" +
             m +
             "</strong><small>" +
@@ -994,22 +945,6 @@ function more() {
       "plreview",
       sticker(7) +
         "<span><strong>Sunday review</strong><small>5 questions, plan next week</small></span>" +
-        i("ChevronRight"),
-      "tile",
-    ) +
-    btn(
-      "plshare",
-      sticker(4) +
-        "<span><strong>Share progress card</strong><small>Day Score card for Stories</small></span>" +
-        i("ChevronRight"),
-      "tile",
-    ) +
-    btn(
-      demo ? "demoexit" : "demostart",
-      sticker(0) +
-        (demo
-          ? "<span><strong>Exit demo</strong><small>Back to sign in / your planner</small></span>"
-          : "<span><strong>Show the demo</strong><small>Open the no-login demo to show a friend</small></span>") +
         i("ChevronRight"),
       "tile",
     ) +
@@ -1180,7 +1115,7 @@ function settings() {
   return `<div class="columns"><div>${panel("Your profile", `<form id="settings"><div class="identity">${sticker(db.avatar ?? 0)}<strong>${esc(db.name || "Your name")}</strong></div>${field("name", "First name", db.name, "text", 'maxlength="25"')}${field("word", "Word for " + year(), db.words[year()] || "Growth")}<button class="primary">Save profile</button></form>`)}
 ${cloud ? panel("Account", '<p id="syncStatus">' + cloud.sync.status + "</p>" + btn("logout", "Sign out", "link")) : ""}
 ${preferences()}${themePicker()}</div><div>${panel("Profile character", picker(db.avatar ?? 0).replace("Choose a buddy", "Choose an avatar for the top bar"), "", "avatars")}
-${panel("Sound previews", '<div class="samples">' + ["Bubble", "Sparkle", "Chime", "Pop"].map((t, j) => btn("sample" + j, sticker([1, 4, 6, 8][j]) + t)).join("") + "</div>" + (cloud ? "<p>Sign out on shared devices. Wait for sync before clearing site data.</p>" : "<p>Entries stay in this browser on this device. Clearing site data will erase them.</p>"))}</div></div>`;
+${panel("Sounds", '<div class="samples">' + ["Bubble", "Sparkle", "Chime", "Pop"].map((t, j) => btn("sample" + j, sticker([1, 4, 6, 8][j]) + t)).join("") + "</div>" + (cloud ? "<p>Sign out on shared devices. Wait for sync before clearing site data.</p>" : "<p>Entries stay in this browser on this device. Clearing site data will erase them.</p>"))}</div></div>`;
 }
 
 function editor(a, j, stage = 0, template) {
@@ -1505,7 +1440,7 @@ document.addEventListener(
     const button = e.target.closest("button");
     if (!button || button.dataset.act === "sound") return;
     const act = button.dataset.act || "";
-    if (/^(goalsplus|goalsminus|finishgoal|preview|pip)/.test(act)) return;
+    if (/^(goalsplus|goalsminus|finishgoal|pip)/.test(act)) return;
     if (
       act.startsWith("yr") ||
       act.startsWith("dot") ||
@@ -1573,16 +1508,6 @@ document.addEventListener("click", (e) => {
     j = s ? +s : -1,
     r = record();
 
-  if (a === "demoexit" || a === "demoget") {
-    // Back to the normal URL: sign-in gate when deployed, the real
-    // planner locally. Demo data stays under its own key, untouched.
-    location.href = location.pathname;
-    return;
-  }
-  if (a === "demostart") {
-    location.href = location.pathname + "?demo=1";
-    return;
-  }
   if (a === "calview") {
     calView = ["month", "week", "day"][j] || "month";
     render();
@@ -1595,7 +1520,6 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (a === "logout" && cloud) return cloud.logout();
-  if (ranks.action(a)) return;
   if (page === 3 && yearAction(a, j, s)) {
     render();
     return;
@@ -1604,7 +1528,7 @@ document.addEventListener("click", (e) => {
   if (!page && dailyInteraction(a)) return;
   if (plannerAction(a, j, s, plannerCtx())) return;
   if (a === "sample") {
-    if (db.sound === false) return toast("Enable click sounds to preview");
+    if (db.sound === false) return toast("Enable click sounds to hear them");
     pop(["water", "finish", "start", "mood"][j]);
     const art = e.target.closest("button").querySelector(".art");
     art.classList.remove("jump");
@@ -1705,12 +1629,11 @@ document.addEventListener("click", (e) => {
   if (a === "close") return modal.close();
   if (a === "nav") {
     $("output").hidden = true;
-    page = j;
+    page = j > 10 ? 0 : j; // removed routes fall back to Today
     goalFilter = 0;
     editing = false;
     filter = 0;
-    if (!j || j === 11) day = today;
-    if (j === 11) ranks.sync();
+    if (!page) day = today;
     window.scrollTo(0, 0);
   } else if (a === "now") {
     day = today;
@@ -1940,10 +1863,7 @@ ranks.changed();
 setInterval(rollover, 500);
 document.addEventListener("visibilitychange", rollover);
 
-if (
-  !demo &&
-  new URLSearchParams(location.search).get("landing") === "1"
-) {
+if (new URLSearchParams(location.search).get("landing") === "1") {
   // Shareable showcase page (local / standalone builds). Deployed builds
   // show the same landing above the sign-in form via cf-app.js.
   app.innerHTML = `<main class="landingPage">${landingHTML()}</main>`;

@@ -112,7 +112,6 @@ export function growthCard(ctx) {
         <div class="bChips">${s.parts.slice(0, 5).map(([n, v]) => `<span>${n} +${v.toLocaleString()}</span>`).join("") || "<span>Tick a habit to earn XP</span>"}</div>
       </div>
     </div>
-    ${btn("nav11", i("ChartNoAxesColumn", 15) + " See ranks", "bLink")}
   </section>`;
 }
 

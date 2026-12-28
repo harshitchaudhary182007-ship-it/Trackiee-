@@ -228,10 +228,9 @@ export function landingHTML() {
       <h2>Tick a habit.<br><span class="landGrad">Pip climbs</span><br>the mountain.</h2>
       <p class="landUsp">Missed a day? <strong>Pip waits, streak stays.</strong></p>
       <div class="landCtas">
-        <a class="primary landDemoBtn" href="?demo=1">▶ Try the live demo</a>
-        <a class="landSignin" href="#signin">Sign in</a>
+        <a class="primary landDemoBtn" href="#signin">Sign in to start climbing</a>
       </div>
-      <small class="landNote">Demo needs no account and saves nothing — look around freely.</small>
+      <small class="landNote">One purchase code unlocks your planner on every device.</small>
       <div class="landChips" aria-hidden="true"><span>🏔 Day Score /100</span><span>👑 Top 3</span><span>🌧 Rough Day mode</span></div>
     </div>
     <div class="landStage" aria-hidden="true">
@@ -265,11 +264,11 @@ export function landingHTML() {
   <ol class="landHow">
     <li><strong>Tick</strong><small>Check off a habit or task</small></li>
     <li><strong>Climb</strong><small>Pip moves uphill, score rises</small></li>
-    <li><strong>Summit</strong><small>100 = sunrise. Share your card 📸</small></li>
+    <li><strong>Summit</strong><small>100 = sunrise at the top 🌅</small></li>
   </ol>
   <div class="landFinal">
-    <div><strong>See your climb before you commit.</strong><small>Open the demo, tick a few things, watch Pip move.</small></div>
-    <a class="primary landDemoBtn" href="?demo=1">▶ Try the live demo</a>
+    <div><strong>Your mountain is waiting.</strong><small>Sign in, tick a few things, watch Pip move.</small></div>
+    <a class="primary landDemoBtn" href="#signin">Sign in</a>
   </div>
 </div>`;
 }

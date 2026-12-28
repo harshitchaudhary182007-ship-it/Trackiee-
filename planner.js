@@ -128,7 +128,6 @@ export function plannerSections(ctx) {
     <div class="plRoughBtns">
     ${locked() ? "" : btn("plrough", rough ? "☀ Rough Day mode: ON" : "🌧 Rough Day mode", "primary plRoughBtn", "Toggle Rough Day mode")}
     ${yesterdayMissed && !recentFreeze ? btn("plforgive", "Forgive yesterday", "edit", "Freeze yesterday so your streak survives") : ""}
-    ${btn("plshare", "📸 Share progress card", "edit", "Download or share today's progress card")}
     </div>
     <small>${rough ? "Half the usual steps is a full climb today. 2-minute versions count." : "Turn it on for a minimum-version day — half the steps still reaches the summit."}</small>
   </section>`;

@@ -26,9 +26,7 @@
         // Round 6: scene + UI follow the clock by default; a pinned
         // scene preview brings its matching UI. Paint that first.
         var r = document.documentElement;
-        var a = /[?&]demo=(1|true)/.test(location.search)
-          ? null
-          : JSON.parse(localStorage.getItem("trackiee-appearance-v1") || "null");
+        var a = JSON.parse(localStorage.getItem("trackiee-appearance-v1") || "null");
         var now = new Date();
         var h = now.getHours() + now.getMinutes() / 60;
         var scene = (a && a.scene) || "auto";

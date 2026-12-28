@@ -19,7 +19,7 @@ import {
 } from "firebase/firestore";
 import { planner } from "./cloud-sync.js";
 import { cloudRanks } from "./cloud-rank.js";
-import { isDemoURL, landingHTML } from "./demo.js";
+import { landingHTML } from "./demo.js";
 import "./cloud.css";
 const root = document.querySelector("#app");
 function screen(title, content = "") {
@@ -59,7 +59,7 @@ async function start() {
   function login(create = false) {
     screen(
       create ? "Create your account" : "Welcome to Trackiee",
-      `${create ? "" : landingHTML()}<form id="signin"><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" required minlength="8" autocomplete="${create ? "new" : "current-password"}"></label><button class="primary">${create ? "Create account" : "Sign in"}</button></form><button class="primary" id="google">Continue with Google</button><button class="link" id="switch">${create ? "Already registered? Sign in" : "Create account"}</button>${create ? "" : '<button class="link" id="reset">Forgot password?</button>'}<small>Use the account you’ll keep. One purchase code activates one account. Your planner, including photos, syncs privately. Joining the leaderboard shares your account ID and scores.</small>`,
+      `${create ? "" : landingHTML()}<form id="signin"><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" required minlength="8" autocomplete="${create ? "new" : "current-password"}"></label><button class="primary">${create ? "Create account" : "Sign in"}</button></form><button class="primary" id="google">Continue with Google</button><button class="link" id="switch">${create ? "Already registered? Sign in" : "Create account"}</button>${create ? "" : '<button class="link" id="reset">Forgot password?</button>'}<small>Use the account you’ll keep. One purchase code activates one account. Your planner, including photos, syncs privately.</small>`,
     );
     if (!create) root.querySelector(".gate")?.classList.add("landingGate");
     const form = root.querySelector("form");
@@ -170,10 +170,5 @@ function failed(e) {
   );
   root.querySelector("button").onclick = () => location.reload();
 }
-if (isDemoURL()) {
-  // No-login demo: isolated demo storage only; auth/cloud/purchase untouched.
-  window.trackieeDemo = true;
-  import("./main.js").catch(failed);
-} else {
-  start().catch(failed);
-}
+// Round 10: live demo removed — ?demo=1 loads the normal sign-in.
+start().catch(failed);

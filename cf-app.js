@@ -12,7 +12,7 @@ import {
 } from "firebase/auth";
 import config from "./auth-config.json";
 import { planner } from "./d1-sync.js";
-import { isDemoURL, landingHTML } from "./demo.js";
+import { landingHTML } from "./demo.js";
 import "./cloud.css";
 const root = document.querySelector("#app");
 const splash = root.querySelector(".splash");
@@ -238,14 +238,6 @@ function failed(e) {
   );
   root.querySelector("button").onclick = () => location.reload();
 }
-if (isDemoURL()) {
-  // No-login demo: main.js runs with isolated demo storage only. Auth,
-  // cloud sync, member state and purchase activation are never touched.
-  window.trackieeDemo = true;
-  import("./main.js")
-    .then(revealPlanner)
-    .catch(failed);
-} else {
-  start().catch(failed);
-}
+// Round 10: live demo removed — ?demo=1 loads the normal sign-in.
+start().catch(failed);
 
