@@ -1,5 +1,6 @@
 import { penguin } from "./pip.js";
 import { burst, pop } from "./feedback.js";
+import { sceneFxHTML } from "./scene.js";
 import "./climb.css";
 
 // Each trail follows its landscape in image coordinates. A section is one quarter.
@@ -78,6 +79,7 @@ export function climbScene(daily = false) {
     route = trailPaths(ridge);
   return `<div class="snowScene ${daily ? "lakeScene" : ""}">
 ${daily ? '<div class="lakeArt"></div>' : ""}
+${sceneFxHTML}
 <svg class="landscape" viewBox="0 0 ${ridge.width} ${ridge.height}" aria-hidden="true">
 <g fill="white" class="flurries">${snowfall}</g>
 <path d="${route}" stroke="white" stroke-width="27" fill="none" stroke-linecap="round"/>

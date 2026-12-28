@@ -1,0 +1,286 @@
+/* ============================================================
+   ROUND 5: living hero scene.
+   scene.js computes the time-of-day phase and writes CSS vars on
+   <html> (--orb-x/--orb-y, --scene-sky/dim/warm/stars/filter).
+   This file renders the overlay layers inside every .snowScene
+   (Today hero, demo, Goals climb). Independent of glass.css:
+   removing glass never breaks the scene, and vice versa.
+   Layers: artwork -> sky tint -> dim -> warm -> aurora -> stars
+   -> haze -> sun/moon -> cabin glow -> SVG trail -> Pip.
+   ============================================================ */
+
+:root {
+  --orb-x: 50%;
+  --orb-y: 16%;
+  --orb-warmth: 0;
+  --scene-sky: rgba(90, 180, 255, 0.06);
+  --scene-dim: 0;
+  --scene-warm: 0.03;
+  --scene-stars: 0;
+  --scene-filter: brightness(1.05) saturate(1.05);
+}
+
+/* Artwork itself gets graded (dimmer/bluer at night, golden at
+   sunset). The trail + Pip are SVG above the overlays and stay
+   bright, so markers and % labels remain readable. */
+.lakeArt {
+  filter: var(--scene-filter);
+  transition: filter 1.2s ease;
+}
+
+/* Hero backdrop behind the copy follows the phase too. */
+.homeTop {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--scene-sky) 55%, #e0f3ff),
+    #f5faff
+  );
+  transition: background 1.2s ease;
+}
+:root[data-phase="sunset"] .homeTop,
+:root[data-phase="dawn"] .homeTop {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--scene-sky) 70%, #ffe9d9),
+    #fdf3ec
+  );
+}
+:root[data-phase="night"] .homeTop {
+  background: linear-gradient(180deg, #0d2140, #0a1830);
+}
+:root[data-phase="night"] .homeTop:after {
+  background: linear-gradient(transparent, var(--page, #0a1628));
+}
+/* Night scene keeps hero copy readable even when the UI is in Day
+   mode (Scene preview override = Night). */
+:root[data-phase="night"] .homeCopy h1,
+:root[data-phase="night"] .homeCopy .date {
+  color: #eaf2ff;
+}
+:root[data-phase="night"] .homeChips .chip {
+  background: #ffffff1f;
+  color: #eaf2ff;
+  border-color: #ffffff2e;
+}
+
+/* ---------- Overlay stack ---------- */
+.sceneFx {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.sceneFx i {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  transition: opacity 1.2s ease, background-color 1.2s ease;
+}
+/* Today panorama: artwork is wider than the scene box (150%, right
+   aligned) — stretch the grade layers to match so the whole visible
+   image is tinted, not just the trail box. */
+.panorama .lakeScene .sceneFx {
+  left: -50%;
+  overflow: visible;
+  /* fx box is 150% of the scene; map orb % back into scene space */
+  --orb-left: calc((var(--orb-x) + 50%) * 0.6667);
+}
+.sceneSky {
+  background: linear-gradient(
+    180deg,
+    var(--scene-sky),
+    transparent 62%
+  );
+}
+.sceneDim {
+  background: linear-gradient(180deg, #0a1838, #0d2148 70%, #122a52);
+  opacity: var(--scene-dim);
+}
+.sceneWarm {
+  background:
+    radial-gradient(
+      ellipse 60% 55% at var(--orb-left, var(--orb-x)) var(--orb-y),
+      rgba(255, 170, 80, 0.38),
+      transparent 70%
+    ),
+    linear-gradient(180deg, rgba(255, 140, 90, 0.22), transparent 60%);
+  opacity: var(--scene-warm);
+}
+/* Theme palette tints the ambience: a soft accent wash in the sky. */
+.sceneSky {
+  background:
+    radial-gradient(ellipse 55% 45% at 82% 0%, color-mix(in srgb, var(--accent, #076bef) 20%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--scene-sky), transparent 62%);
+}
+
+/* Stars: three dot fields, twinkle via opacity only. */
+.sceneStars {
+  opacity: var(--scene-stars);
+  background:
+    radial-gradient(circle, #ffffff 1.4px, transparent 1.5px) 0 0 / 82px 82px,
+    radial-gradient(circle, #cfe6ff 1px, transparent 1.1px) 41px 52px / 118px 118px,
+    radial-gradient(circle, #ffe9bd 1.2px, transparent 1.3px) 22px 78px / 156px 156px;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 82%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 82%);
+  animation: sceneTwinkle 3.6s ease-in-out infinite alternate;
+}
+:root[data-bg="starry"] .sceneStars {
+  background:
+    radial-gradient(circle, #ffffff 1.7px, transparent 1.8px) 0 0 / 58px 58px,
+    radial-gradient(circle, #cfe6ff 1.3px, transparent 1.4px) 29px 36px / 84px 84px,
+    radial-gradient(circle, #ffe9bd 1.4px, transparent 1.5px) 14px 60px / 112px 112px;
+}
+@keyframes sceneTwinkle {
+  from { filter: brightness(0.75); }
+  to { filter: brightness(1.25); }
+}
+
+/* Aurora ribbons: night/evening, strongest with Aurora background,
+   a whisper with other backgrounds at deep night. */
+.sceneAurora {
+  opacity: 0;
+  background:
+    linear-gradient(
+      100deg,
+      transparent 8%,
+      rgba(52, 211, 153, 0.4) 30%,
+      rgba(56, 189, 248, 0.32) 48%,
+      rgba(167, 139, 250, 0.4) 66%,
+      transparent 88%
+    );
+  -webkit-mask-image: linear-gradient(180deg, #000 8%, transparent 46%);
+  mask-image: linear-gradient(180deg, #000 8%, transparent 46%);
+  filter: blur(14px);
+  animation: sceneAuroraDrift 11s ease-in-out infinite alternate;
+}
+:root[data-phase="night"] .sceneAurora { opacity: 0.35; }
+:root[data-phase="sunset"] .sceneAurora { opacity: 0.18; }
+:root[data-bg="aurora"][data-phase="night"] .sceneAurora { opacity: 0.9; }
+:root[data-bg="aurora"][data-phase="sunset"] .sceneAurora,
+:root[data-bg="aurora"][data-phase="dawn"] .sceneAurora { opacity: 0.45; }
+@keyframes sceneAuroraDrift {
+  from { transform: translateX(-2.5%) skewX(-4deg); }
+  to { transform: translateX(2.5%) skewX(3deg); }
+}
+
+/* Drifting haze / thin cloud band. */
+.sceneHaze {
+  background:
+    radial-gradient(ellipse 42% 13% at 24% 20%, #ffffff59, transparent 70%),
+    radial-gradient(ellipse 36% 11% at 72% 13%, #ffffff47, transparent 70%),
+    radial-gradient(ellipse 30% 10% at 52% 30%, #ffffff33, transparent 70%);
+  opacity: 0.3;
+  animation: sceneHazeDrift 26s ease-in-out infinite alternate;
+}
+:root[data-phase="night"] .sceneHaze { opacity: 0.12; }
+@keyframes sceneHazeDrift {
+  from { transform: translateX(-1.6%); }
+  to { transform: translateX(1.6%); }
+}
+
+/* ---------- Sun / moon ---------- */
+.sceneFx .sceneOrb {
+  inset: auto;
+  width: clamp(30px, 5.5%, 54px);
+  aspect-ratio: 1;
+  left: var(--orb-left, var(--orb-x));
+  top: var(--orb-y);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  transition:
+    left 1.4s cubic-bezier(0.22, 1, 0.36, 1),
+    top 1.4s cubic-bezier(0.22, 1, 0.36, 1),
+    background 1.2s ease, box-shadow 1.2s ease;
+}
+:root[data-orb="sun"] .sceneFx .sceneOrb {
+  background: radial-gradient(
+    circle at 42% 40%,
+    #fffbe8,
+    #ffe9a3 42%,
+    color-mix(in srgb, #ffb020 calc(45% + var(--orb-warmth) * 55%), #ffd76b) 72%,
+    rgba(255, 150, 60, 0.9)
+  );
+  box-shadow:
+    0 0 calc(26px + var(--orb-warmth) * 44px)
+      calc(8px + var(--orb-warmth) * 16px)
+      rgba(255, 190, 80, calc(0.45 + var(--orb-warmth) * 0.35)),
+    0 0 90px 34px rgba(255, 210, 120, 0.28);
+}
+:root[data-orb="moon"] .sceneFx .sceneOrb {
+  background:
+    radial-gradient(circle at 36% 34%, #ffffff, #e8eef7 55%, #c3d2e6 100%);
+  box-shadow:
+    inset -9px -6px 0 rgba(148, 170, 200, 0.45),
+    0 0 26px 7px rgba(210, 228, 255, 0.5),
+    0 0 76px 26px rgba(170, 200, 255, 0.22);
+}
+/* Crater speckle on the moon. */
+:root[data-orb="moon"] .sceneOrb:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 62% 58%, rgba(160, 180, 205, 0.5) 0 9%, transparent 10%),
+    radial-gradient(circle at 44% 72%, rgba(160, 180, 205, 0.42) 0 6%, transparent 7%),
+    radial-gradient(circle at 70% 34%, rgba(160, 180, 205, 0.38) 0 5%, transparent 6%);
+}
+
+/* Warm cabin-window glow low in the scene after dark. */
+.sceneGlow {
+  background:
+    radial-gradient(ellipse 16% 12% at 14% 82%, rgba(255, 190, 90, 0.75), transparent 70%),
+    radial-gradient(ellipse 10% 8% at 88% 76%, rgba(255, 200, 110, 0.5), transparent 70%);
+  opacity: 0;
+}
+:root[data-phase="night"] .sceneGlow { opacity: 0.85; }
+:root[data-phase="sunset"] .sceneGlow { opacity: 0.4; }
+
+/* Trail labels stay readable over the dimmed night art. */
+:root[data-phase="night"] .camp text,
+:root[data-phase="sunset"] .camp text {
+  fill: #dbeafe;
+  paint-order: stroke;
+  stroke: rgba(10, 25, 55, 0.55);
+  stroke-width: 5px;
+}
+
+/* Landing phone-mock trail gets the same living scene, mini size. */
+.landTrail .sceneFx { z-index: 0; }
+.landTrail .sceneFx .sceneOrb { width: 22px; }
+.landTrail .landPip,
+.landTrail .landFlag { z-index: 2; }
+
+/* Theme studio "Mountain scene" row (5 preview choices). */
+.appearScenes { grid-template-columns: repeat(5, 1fr); }
+.appearScenes .appearMode { padding: 10px 2px; font-size: 12.5px; }
+.appearHint {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted, #4d6484);
+  line-height: 1.45;
+}
+@media (max-width: 420px) {
+  .appearScenes .appearMode { font-size: 11.5px; }
+}
+
+/* ---------- Motion safety ---------- */
+body.still .sceneStars,
+body.still .sceneAurora,
+body.still .sceneHaze,
+body.still .sceneOrb,
+body.still .sceneFx i,
+body.still .lakeArt {
+  animation: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sceneStars, .sceneAurora, .sceneHaze { animation: none; }
+  .sceneOrb, .sceneFx i, .lakeArt, .homeTop { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .sceneHaze, .sceneAurora { display: none; }
+}

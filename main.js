@@ -194,7 +194,7 @@ if (!demo && !db.appearance) {
   const mirror = readMirror();
   if (mirror) {
     db.theme = mirror.theme;
-    db.appearance = { mode: mirror.mode, bg: mirror.bg };
+    db.appearance = { mode: mirror.mode, bg: mirror.bg, scene: mirror.scene };
   }
 }
 const appearanceState = () =>
@@ -202,11 +202,12 @@ const appearanceState = () =>
     theme: db.theme,
     mode: db.appearance?.mode,
     bg: db.appearance?.bg,
+    scene: db.appearance?.scene,
   });
 function setAppearance(next) {
   const s = normalizeAppearance(next);
   db.theme = s.theme;
-  db.appearance = { mode: s.mode, bg: s.bg };
+  db.appearance = { mode: s.mode, bg: s.bg, scene: s.scene };
   applyAppearance(s, { mirror: !demo });
   save();
 }
@@ -486,7 +487,17 @@ function render(step = false) {
   const heading = page
     ? menus[page]
     : day === today
-      ? "Good " + (h < 12 ? "morning" : h < 17 ? "afternoon" : "evening") + name
+      ? "Good " +
+        (h < 5
+          ? "night"
+          : h < 12
+            ? "morning"
+            : h < 17
+              ? "afternoon"
+              : h < 21
+                ? "evening"
+                : "night") +
+        name
       : fmt(day, { weekday: "long" }) + "'s plan";
   const word = db.words[year()] || "Growth";
   const dateLine = `${btn("nav1", i("CalendarDays", 17) + fmt(day, { weekday: "long", month: "long", day: "numeric", year: "numeric" }), "date")}${day !== today ? btn("now", "Today", "chip") : ""}`;

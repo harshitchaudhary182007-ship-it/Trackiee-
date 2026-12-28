@@ -10,7 +10,10 @@
 // The picker sheet is appended to <body>, outside #app, so app re-renders
 // never close it and live preview is instant.
 
+import { SCENE_CHOICES, updateScene } from "./scene.js";
+
 export const APPEARANCE_KEY = "trackiee-appearance-v1";
+export { SCENE_CHOICES };
 
 export const THEMES = [
   { id: "trackiee", name: "Trackiee Blue", swatch: "linear-gradient(135deg,#4cc8ff,#076bef)" },
@@ -47,6 +50,8 @@ export function normalizeAppearance(state = {}) {
     theme: pick(THEMES, state.theme, "trackiee"),
     mode: pick(MODES, state.mode, "day"),
     bg: pick(BACKGROUNDS, state.bg, "mountain"),
+    // Round 5: hero-scene preview override; "auto" = real clock.
+    scene: pick(SCENE_CHOICES, state.scene, "auto"),
   };
 }
 
@@ -93,6 +98,8 @@ export function applyAppearance(state, { mirror = false } = {}) {
   root.dataset.mode = eff;
   root.dataset.modeChoice = s.mode;
   root.dataset.bg = s.bg;
+  root.dataset.sceneChoice = s.scene;
+  updateScene(); // living hero scene follows mode/bg/override instantly
   root.style.colorScheme = eff === "night" ? "dark" : "light";
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = eff === "night" ? "#0a1628" : "#edf5ff";
@@ -107,6 +114,7 @@ export function applyTheme(id) {
     theme: id,
     mode: root.dataset.modeChoice || "day",
     bg: root.dataset.bg || "mountain",
+    scene: root.dataset.sceneChoice || "auto",
   }).theme;
 }
 
@@ -129,6 +137,7 @@ const getState = () =>
         theme: document.documentElement.dataset.theme,
         mode: document.documentElement.dataset.modeChoice,
         bg: document.documentElement.dataset.bg,
+        scene: document.documentElement.dataset.sceneChoice,
       },
   );
 const setState = (s) => {
@@ -146,6 +155,10 @@ function sheetHTML(s) {
     (t) =>
       `<button type="button" class="appearTheme${s.theme === t.id ? " chosen" : ""}" data-appear-set="theme:${t.id}" aria-pressed="${s.theme === t.id}" aria-label="Use ${t.name} theme"><span class="themeSwatch" style="background:${t.swatch}"></span>${t.name}${s.theme === t.id ? " ✓" : ""}</button>`,
   ).join("");
+  const sceneBtns = SCENE_CHOICES.map(
+    (c) =>
+      `<button type="button" class="appearMode${s.scene === c.id ? " chosen" : ""}" data-appear-set="scene:${c.id}" aria-pressed="${s.scene === c.id}"><span aria-hidden="true">${c.icon}</span>${c.name}</button>`,
+  ).join("");
   const bgBtns = BACKGROUNDS.map(
     (b) =>
       `<button type="button" class="appearBg${s.bg === b.id ? " chosen" : ""}" data-appear-set="bg:${b.id}" aria-pressed="${s.bg === b.id}" aria-label="Use ${b.name} background"><span class="bgPrev bgPrev-${b.id}" aria-hidden="true"></span>${b.name}${s.bg === b.id ? " ✓" : ""}</button>`,
@@ -156,6 +169,8 @@ function sheetHTML(s) {
     <h3>Day / Night</h3><div class="appearModes">${modeBtns}</div>
     <h3>Theme</h3><div class="appearThemes">${themeBtns}</div>
     <h3>Background</h3><div class="appearBgs">${bgBtns}</div>
+    <h3>Mountain scene</h3><div class="appearModes appearScenes">${sceneBtns}</div>
+    <small class="appearHint">Auto follows your clock — sunrise, moving sun, sunset, then moon &amp; stars. Pick one to preview it anytime.</small>
   </section>`;
 }
 
@@ -198,6 +213,7 @@ if (typeof document !== "undefined") {
       () => {
         const s = getState();
         if (s.mode === "auto") applyAppearance(s);
+        updateScene();
       },
     );
   }

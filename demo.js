@@ -1,7 +1,9 @@
 import "./demo.css";
 import "./glass.css"; // Round 3 glass experiment — remove this line + glass.css to strip it.
 import "./appearance.css"; // Round 4 font/themes — after glass so themes win; independent of it.
+import "./scene.css"; // Round 5 living hero scene — independent of glass too.
 import { themeButtonHTML } from "./appearance.js";
+import { sceneFxHTML } from "./scene.js";
 export { THEMES, applyTheme } from "./appearance.js";
 
 // Round 2: showable demo + landing showcase + themes.
@@ -149,7 +151,7 @@ export function seedDemoDb() {
       reviews: {},
     },
     theme: "trackiee",
-    appearance: { mode: "day", bg: "mountain" },
+    appearance: { mode: "day", bg: "mountain", scene: "auto" },
     demoSeedDay: today,
   };
 }
@@ -191,7 +193,7 @@ export function landingHTML() {
           <p><i></i>30-minute workout</p>
         </div>
         <div class="landPhoneWeek"><i class="on">✓</i><i class="on">✓</i><i class="on">✓</i><i class="on">✓</i><i class="on">✓</i><i class="on">✓</i><i class="today">✓</i></div>
-        <div class="landTrail"><span class="landPip">🐧</span><span class="landFlag">⚑</span></div>
+        <div class="landTrail">${sceneFxHTML}<span class="landPip">🐧</span><span class="landFlag">⚑</span></div>
       </div>
       <div class="landFloat landFloatA">🔥 <b>15 day streak</b></div>
       <div class="landFloat landFloatB">❄ Rough day?<br><b>Streak frozen, not broken</b></div>
