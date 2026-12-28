@@ -2,105 +2,251 @@
    Theme stays Trackiee blue / snow / Pip by default; variants only
    re-tint accents via CSS variables + targeted overrides. */
 
-/* ---------- Landing / showcase ---------- */
+/* ---------- Landing / showcase (round 3 redesign) ---------- */
 .gate.panel.landingGate {
-  width: min(100% - 24px, 760px);
+  width: min(100% - 24px, 880px);
   text-align: left;
 }
 .gate.panel.landingGate > img,
 .gate.panel.landingGate > h1 { display: none; }
-.landing { display: grid; gap: 18px; }
+.landing { display: grid; gap: 16px; }
 .landHero {
-  text-align: center;
+  position: relative;
   display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: clamp(18px, 4vw, 34px) 16px 8px;
-  border-radius: 24px;
-  background:
-    radial-gradient(ellipse at 50% -20%, #bfe3ff, transparent 65%),
-    linear-gradient(160deg, #eaf5ff, #ffffff 70%);
-  border: 1px solid #dcecfb;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(16px, 4vw, 40px);
+  padding: clamp(24px, 5vw, 48px);
+  border-radius: 32px;
   overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 70% 55% at 85% -10%, #9fd8ffcc, transparent 65%),
+    radial-gradient(ellipse 55% 45% at -10% 110%, #c9b8ff99, transparent 65%),
+    linear-gradient(155deg, #dff1ff 0%, #f4faff 52%, #e7f3ff 100%);
+  border: 1px solid #ffffff;
+  box-shadow: 0 24px 60px #12437d1f, inset 0 1px 0 #ffffff;
 }
-.landHero img { border-radius: 22%; box-shadow: 0 10px 26px #1478e833; }
+.landHero::before {
+  content: "";
+  position: absolute; inset: auto -6% -34% -6%; height: 62%;
+  z-index: -1;
+  background: url("/alpine.png") center bottom / cover no-repeat;
+  opacity: 0.55;
+  mask-image: linear-gradient(to top, black 55%, transparent 98%);
+  -webkit-mask-image: linear-gradient(to top, black 55%, transparent 98%);
+}
+.landCopy { display: grid; justify-items: start; gap: 12px; min-width: 0; }
+.landBrand { display: flex; align-items: center; gap: 12px; }
+.landBrand img { border-radius: 26%; box-shadow: 0 10px 24px #1478e840; }
 .landKicker {
-  margin: 4px 0 0;
-  font-size: 12px; font-weight: 800; letter-spacing: 0.09em;
-  text-transform: uppercase; color: #076bef;
+  margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.09em;
+  text-transform: uppercase; color: #076bef; line-height: 1.45;
 }
 .landHero h2 {
-  font-size: clamp(30px, 6.5vw, 46px);
-  line-height: 1.08; letter-spacing: -0.03em; margin: 0; color: #0b2c57;
+  display: block; /* base stylesheet makes h2 flex — headline must stack */
+  font-size: clamp(38px, 7vw, 60px);
+  line-height: 1.02; letter-spacing: -0.038em; margin: 0; color: #0a2a52;
+  font-weight: 820; text-wrap: balance;
 }
-.landUsp { margin: 2px 0 0; font-size: clamp(15px, 3vw, 18px); color: #2b5f9e; }
-.landCtas {
-  display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
-  align-items: center; margin-top: 12px;
+.landGrad {
+  background: linear-gradient(95deg, #076bef, #00a3ff 55%, #38d6c4);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
 }
+.landUsp { margin: 0; font-size: clamp(16px, 3vw, 19px); color: #2b5f9e; line-height: 1.45; }
+.landCtas { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 8px; }
 .landDemoBtn {
-  text-decoration: none; font-weight: 750; font-size: 17px;
-  padding: 14px 26px; border-radius: 999px;
-  background: linear-gradient(120deg, #0a7cff, #076bef);
-  box-shadow: 0 10px 24px #076bef40;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  text-decoration: none; font-weight: 760; font-size: 17px;
+  padding: 15px 28px; border-radius: 999px; color: #fff;
+  background: linear-gradient(120deg, #0a7cff, #076bef 60%, #0553c9);
+  box-shadow: 0 14px 30px #076bef45, inset 0 1px 0 #ffffff66;
 }
-.landDemoBtn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px #076bef4d; }
-.landSignin { font-weight: 700; color: #075abe; padding: 10px 6px; }
-.landNote { color: var(--muted); }
-.landScore {
-  display: flex; align-items: center; gap: 16px;
-  background: #ffffffdf; border: 1px solid #fff; border-radius: 22px;
-  padding: 14px 18px; box-shadow: 0 8px 26px #376caa14;
+.landSignin { font-weight: 720; color: #075abe; padding: 10px 6px; }
+.landNote { color: #47648a; }
+.landChips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.landChips span {
+  font-size: 12.5px; font-weight: 700; color: #155aaf;
+  background: #ffffffb8; border: 1px solid #ffffff;
+  padding: 6px 11px; border-radius: 999px;
+  box-shadow: 0 4px 14px #24588e14;
 }
-.landScore strong { display: block; font-size: 17px; }
-.landScore small { color: var(--muted); }
+/* Phone mock + floating cards */
+.landStage { position: relative; justify-self: center; width: min(300px, 100%); padding: 32px 0 30px; }
+.landPhone {
+  position: relative; display: grid; gap: 12px;
+  padding: 18px 16px 14px; border-radius: 34px;
+  background: linear-gradient(165deg, #ffffff, #eef6ff);
+  border: 1px solid #ffffff;
+  box-shadow: 0 30px 60px #0d3a701f, 0 4px 14px #0d3a7014, inset 0 1px 0 #fff;
+  transform: rotate(1.6deg);
+}
+.landPhoneBar { display: flex; justify-content: space-between; align-items: center; }
+.landPhoneBar b { letter-spacing: -0.02em; color: #0a2a52; }
+.landPhoneBar span {
+  font-size: 12px; font-weight: 800; color: #9a5b00;
+  background: #fff3d6; padding: 4px 9px; border-radius: 999px;
+}
+.landPhoneScore {
+  display: flex; align-items: center; gap: 13px;
+  background: #ffffff; border: 1px solid #e6f0fc; border-radius: 22px;
+  padding: 12px 14px; box-shadow: 0 8px 22px #376caa12;
+}
+.landPhoneScore strong { display: block; font-size: 15px; color: #0a2a52; }
+.landPhoneScore small { color: var(--muted); font-size: 12px; }
 .landRing {
-  width: 76px; aspect-ratio: 1; flex: none; border-radius: 50%;
+  width: 68px; aspect-ratio: 1; flex: none; border-radius: 50%;
   display: grid; place-items: center;
   background: conic-gradient(#046ffe 0%, #4cc8ff 73%, #dceafb 73%);
 }
 .landRing b {
-  width: 58px; aspect-ratio: 1; border-radius: 50%; background: #fff;
+  width: 52px; aspect-ratio: 1; border-radius: 50%; background: #fff;
   display: grid; place-content: center; text-align: center;
-  font-size: 22px; line-height: 1; color: #0b2c57;
+  font-size: 20px; line-height: 1; color: #0b2c57;
 }
-.landRing b small { font-size: 10px; font-weight: 700; color: var(--muted); }
-.landGrid {
+.landRing b small { font-size: 9px; font-weight: 700; color: var(--muted); }
+.landPhoneTop3 { display: grid; gap: 7px; }
+.landPhoneTop3 > small { font-size: 11px; font-weight: 850; letter-spacing: 0.06em; color: #8a5a00; }
+.landPhoneTop3 p, .lvRows p {
+  margin: 0; display: flex; align-items: center; gap: 9px;
+  font-size: 13.5px; font-weight: 620; color: #17365e;
+  background: #eef5ff; border-radius: 13px; padding: 8px 11px;
+}
+.landPhoneTop3 p.done, .lvRows p.done {
+  background: linear-gradient(120deg, #2f8cff, #076bef); color: #fff;
+}
+.landPhoneTop3 i, .lvRows i {
+  width: 19px; height: 19px; flex: none; border-radius: 50%;
+  display: grid; place-items: center; font-style: normal; font-size: 11px;
+  border: 1.6px solid #9dbede; background: #ffffffc9; color: #076bef;
+}
+.landPhoneWeek { display: flex; justify-content: space-between; }
+.landPhoneWeek i {
+  width: 30px; aspect-ratio: 1; border-radius: 50%; font-style: normal;
+  display: grid; place-items: center; font-size: 12px;
+  background: linear-gradient(140deg, #4cc8ff, #076bef); color: #fff;
+}
+.landPhoneWeek i.today { outline: 3px solid #ffb020; outline-offset: 1px; }
+.landTrail {
+  position: relative; height: 54px; border-radius: 18px; overflow: hidden;
+  background:
+    linear-gradient(to top, #ffffff00 30%, #eaf5ff66),
+    url("/lake.png") center 78% / cover no-repeat;
+}
+.landTrail::before {
+  content: ""; position: absolute; left: 8%; right: 14%; bottom: 12px; height: 34px;
+  border-top: 3px dashed #0872f7; border-radius: 50%;
+  transform: rotate(-7deg);
+}
+.landPip { position: absolute; left: 58%; bottom: 16px; font-size: 26px; }
+.landFlag { position: absolute; right: 9%; top: 2px; font-size: 20px; color: #076bef; }
+.landFloat {
+  position: absolute; z-index: 2; font-size: 13px; color: #17365e;
+  background: #ffffffd9; border: 1px solid #ffffff; border-radius: 18px;
+  padding: 10px 14px; box-shadow: 0 16px 36px #0d3a7022;
+  line-height: 1.35;
+}
+.landFloatA { top: 2px; left: -18px; transform: rotate(-3deg); }
+.landFloatB { bottom: 0; right: -10px; transform: rotate(2deg); text-align: left; }
+/* Bento features */
+.landBento {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
 }
 .landFeature {
-  display: flex; gap: 12px; align-items: flex-start;
-  background: linear-gradient(140deg, #ffffff, #f0f7ff);
-  border: 1px solid #e2eefb; border-radius: 18px; padding: 14px 16px;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  display: grid; gap: 14px; align-content: space-between;
+  background: linear-gradient(145deg, #ffffff, #f0f7ff);
+  border: 1px solid #e2eefb; border-radius: 24px; padding: 18px;
+  box-shadow: 0 8px 24px #24588e0d;
 }
-.landFeature:hover { transform: translateY(-2px); box-shadow: 0 10px 24px #24588e14; }
-.landFeature > span { font-size: 24px; line-height: 1.1; }
-.landFeature strong { display: block; }
-.landFeature small { color: var(--muted); line-height: 1.4; }
+.landWide { grid-column: span 2; }
+.landFeatHead { display: flex; gap: 12px; align-items: flex-start; }
+.landFeatHead > span {
+  font-size: 22px; line-height: 1; flex: none;
+  width: 44px; height: 44px; display: grid; place-items: center;
+  background: #eaf3ff; border: 1px solid #ffffff; border-radius: 15px;
+}
+.landFeatHead strong { display: block; font-size: 16.5px; color: #0a2a52; }
+.landFeatHead small { color: var(--muted); line-height: 1.45; font-size: 13.5px; }
+.landVisual { min-height: 44px; display: grid; align-items: center; }
+.lvRows { display: grid; gap: 7px; }
+.lvFreeze { display: flex; align-items: center; gap: 10px; font-weight: 800; color: #17365e; }
+.lvFreeze b {
+  background: #e0f2fe; color: #0369a1; border: 1px dashed #7dd3fc;
+  padding: 7px 12px; border-radius: 999px; font-size: 13px;
+}
+.lvDots { display: flex; gap: 7px; }
+.lvDots i {
+  width: 30px; aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center; font-style: normal; font-size: 14px;
+  background: linear-gradient(140deg, #4cc8ff, #076bef); color: #fff;
+}
+.lvDots i.mid { background: #bcd9fb; }
+.lvDots i.sun { background: linear-gradient(140deg, #ffb020, #ff8a3d); }
+.lvDump { display: flex; flex-wrap: wrap; gap: 7px; }
+.lvDump span {
+  font-size: 12.5px; font-weight: 700; color: #155aaf;
+  background: #eaf3ff; border: 1px solid #d6e8fd;
+  padding: 6px 11px; border-radius: 999px;
+}
+.lvGoal { display: grid; gap: 7px; }
+.lvGoal > div {
+  position: relative; height: 14px; border-radius: 999px; background: #dceafb;
+}
+.lvGoal b {
+  position: absolute; inset: 0 auto 0 0; width: 58%; border-radius: 999px;
+  background: linear-gradient(90deg, #4cc8ff, #076bef);
+}
+.lvGoal span { position: absolute; left: calc(58% - 11px); top: -17px; font-size: 19px; }
+.lvGoal small { color: var(--muted); font-weight: 650; }
+.lvYear { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; }
+.lvYear i { aspect-ratio: 1; border-radius: 5px; background: #2885ff; }
+.lvYear i.mid { background: #abd4ff; }
+.lvYear i.off { background: #e3eefb; }
+/* How it works + final CTA */
 .landHow {
-  list-style: none; margin: 0; padding: 0;
+  list-style: none; margin: 0; padding: 6px 4px 0;
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
-  counter-reset: landstep;
+  counter-reset: landstep; position: relative;
 }
-.landHow li {
-  counter-increment: landstep; text-align: center;
-  background: #eaf3ff; border-radius: 18px; padding: 14px 10px;
+.landHow::before {
+  content: ""; position: absolute; top: 20px; left: 18%; right: 18%;
+  border-top: 2.5px dashed #9cc4f5;
 }
+.landHow li { counter-increment: landstep; text-align: center; position: relative; padding: 0 6px; }
 .landHow li::before {
   content: counter(landstep);
-  display: grid; place-items: center; margin: 0 auto 6px;
-  width: 28px; height: 28px; border-radius: 50%;
-  background: var(--blue); color: #fff; font-weight: 800;
+  display: grid; place-items: center; margin: 0 auto 8px;
+  width: 30px; height: 30px; border-radius: 50%; position: relative; z-index: 1;
+  background: linear-gradient(140deg, #0a7cff, #076bef); color: #fff; font-weight: 800;
+  box-shadow: 0 8px 18px #076bef38, inset 0 1px 0 #ffffff66;
 }
-.landHow strong { display: block; }
+.landHow strong { display: block; color: #0a2a52; }
 .landHow small { color: var(--muted); }
-.landingPage { width: min(760px, calc(100% - 24px)); margin: 22px auto 40px; }
+.landFinal {
+  display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+  justify-content: space-between;
+  padding: 20px 22px; border-radius: 26px;
+  background: linear-gradient(120deg, #0b2c57, #076bef);
+  color: #fff; box-shadow: 0 18px 40px #076bef33;
+}
+.landFinal strong { display: block; font-size: 18px; letter-spacing: -0.02em; }
+.landFinal small { color: #cfe6ff; }
+.landFinal .landDemoBtn { background: #fff; color: #075abe; box-shadow: 0 10px 24px #0000002b; }
+.landingPage { width: min(880px, calc(100% - 24px)); margin: 22px auto 40px; }
+@media (max-width: 720px) {
+  .landHero { grid-template-columns: minmax(0, 1fr); padding: 26px 20px 30px; }
+  .landCopy { justify-items: center; text-align: center; }
+  .landBrand { flex-direction: column; gap: 8px; }
+  .landCtas, .landChips { justify-content: center; }
+  .landStage { margin-top: 6px; }
+  .landFloatA { left: -4px; }
+  .landFloatB { right: -4px; }
+}
 @media (max-width: 560px) {
-  .landGrid { grid-template-columns: minmax(0, 1fr); }
-  .landHow { grid-template-columns: minmax(0, 1fr); }
-  .landScore { gap: 12px; }
+  .landBento { grid-template-columns: minmax(0, 1fr); }
+  .landWide { grid-column: span 1; }
+  .landHow { gap: 6px; }
+  .landHow small { font-size: 12px; }
+  .landFinal { justify-content: center; text-align: center; }
 }
 
 /* ---------- Demo banner ---------- */
@@ -196,12 +342,6 @@
 .climbReadout { min-width: 0; }
 .climbReadout > div { min-width: 0; }
 /* Entrance: keep panels readable while animating (no washed-out look). */
-.plPanel { animation-duration: 0.22s; }
-@keyframes plRiseSoft {
-  from { opacity: 0.55; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
-}
-.plPanel { animation-name: plRiseSoft; }
 /* Glassier, more reel-like cards across pages. */
 .panel { border-radius: 28px; }
 .habit, .goalCard, .tile { border-radius: 22px; }
@@ -219,5 +359,141 @@ body.still .tile:hover, body.still .themeBtn:hover { transform: none; }
   }
   .landDemoBtn:hover, .landFeature:hover, .tile:hover, .themeBtn:hover {
     transform: none;
+  }
+}
+
+/* ---------- Round 3: smooth motion system ----------
+   One set of easings everywhere. Transform/opacity only, short and
+   springy, nothing washes out or blocks taps. Killed by the motion
+   setting (body.still) and prefers-reduced-motion below. */
+:root {
+  --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout-soft: cubic-bezier(0.65, 0, 0.35, 1);
+}
+@property --level { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --p { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+
+button, .primary {
+  transition:
+    transform 0.22s var(--ease-spring),
+    background-color 0.22s var(--ease-out-soft),
+    box-shadow 0.28s var(--ease-out-soft),
+    filter 0.2s var(--ease-out-soft),
+    color 0.2s var(--ease-out-soft);
+  -webkit-tap-highlight-color: transparent;
+}
+button:active { transform: scale(0.972); }
+.primary:hover, .landDemoBtn:hover { transform: translateY(-1.5px); }
+.primary:active, .landDemoBtn:active { transform: translateY(0) scale(0.975); }
+nav button { transition: transform 0.22s var(--ease-spring), background-color 0.25s var(--ease-out-soft), color 0.2s; }
+nav button:active { transform: scale(0.94); }
+.chip { transition: transform 0.22s var(--ease-spring), box-shadow 0.28s var(--ease-out-soft), background-color 0.22s; }
+.chip:hover { transform: translateY(-1.5px); }
+.segments button, .faces button, .drops button, .edit, .plChip, .themeBtn {
+  transition: transform 0.22s var(--ease-spring), background-color 0.22s var(--ease-out-soft), color 0.2s, border-color 0.22s, box-shadow 0.28s var(--ease-out-soft);
+}
+.option input { transition: background-color 0.28s var(--ease-out-soft); }
+.option input::after { transition: transform 0.34s var(--ease-spring); }
+.art { transition: transform 0.38s var(--ease-spring); }
+
+/* Page + panel entrances: gentle rise, soft stagger, never washed out. */
+@keyframes pageIn {
+  from { opacity: 0.35; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.body { animation: pageIn 0.42s var(--ease-out-soft) backwards; }
+@keyframes panelIn {
+  from { opacity: 0.45; transform: translateY(14px) scale(0.995); }
+  to { opacity: 1; transform: none; }
+}
+.body > .panel, .body > .plGrid > .plPanel, .body > .dayGrid > *,
+.body > .columns > div > .panel, .plPanel {
+  animation: panelIn 0.52s var(--ease-out-soft) backwards;
+}
+.body > *:nth-child(2), .body > .plGrid > .plPanel:nth-child(2) { animation-delay: 0.045s; }
+.body > *:nth-child(3) { animation-delay: 0.09s; }
+.body > *:nth-child(4) { animation-delay: 0.13s; }
+.body > *:nth-child(5) { animation-delay: 0.17s; }
+.body > *:nth-child(n + 6) { animation-delay: 0.2s; }
+.gate.panel { animation: panelIn 0.5s var(--ease-out-soft) backwards; }
+.landing > * { animation: panelIn 0.55s var(--ease-out-soft) backwards; }
+.landing > *:nth-child(2) { animation-delay: 0.07s; }
+.landing > *:nth-child(3) { animation-delay: 0.14s; }
+.landing > *:nth-child(4) { animation-delay: 0.2s; }
+@keyframes landFloaty {
+  0%, 100% { transform: rotate(1.6deg) translateY(0); }
+  50% { transform: rotate(1.6deg) translateY(-7px); }
+}
+.landPhone { animation: landFloaty 6.5s var(--ease-inout-soft) infinite; }
+@keyframes chipFloaty {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
+.landFloatA { animation: chipFloaty 5.2s var(--ease-inout-soft) infinite; }
+.landFloatB { animation: chipFloaty 6.1s var(--ease-inout-soft) -2.4s infinite; }
+
+/* Cards + ticks */
+.habit, .goalCard, .tile, .landFeature, .plSlot, .plWeek {
+  transition: transform 0.3s var(--ease-out-soft), box-shadow 0.32s var(--ease-out-soft), background-color 0.25s, border-color 0.25s;
+}
+@media (hover: hover) {
+  .habit:hover, .goalCard:hover, .tile:hover, .landFeature:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 34px #24588e1c;
+  }
+  .plSlot:hover { transform: translateY(-2px); }
+  .plWeek:hover { transform: translateY(-3px) scale(1.07); }
+}
+.habit:active, .tile:active, .goalCard:active { transform: scale(0.985); }
+@keyframes tickPop {
+  0% { transform: scale(0.45); }
+  55% { transform: scale(1.22); }
+  78% { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
+.row .circle.checked, .plSlot .circle.checked, .habit.done .circle {
+  animation: tickPop 0.42s var(--ease-spring);
+}
+.circle { transition: background-color 0.25s var(--ease-out-soft), border-color 0.25s, color 0.2s; }
+.row, .plSlot strong { transition: opacity 0.25s var(--ease-out-soft); }
+
+/* Score ring + progress sweeps (registered custom properties). */
+.todayRing { transition: --level 0.75s var(--ease-out-soft); }
+.progress b { transition: --p 0.75s var(--ease-out-soft); }
+.trackMeter b, .pipeline b { transition: width 0.75s var(--ease-out-soft); }
+.weekDot, .lvYear i { transition: transform 0.3s var(--ease-spring), background-color 0.3s; }
+.weekDay.today .weekDot { animation: tickPop 0.5s var(--ease-spring); }
+
+/* Pip: calmer gait, smoother hello/cheer. */
+.hiking .pipStep, .hiking .pipFeet path { animation-duration: 0.44s; }
+.hiking .pipLeft { animation-duration: 0.46s; }
+.hiking .pom, .hiking .pipHead { animation-duration: 0.46s; }
+.waving .pipStep { animation: jump 0.72s var(--ease-spring); }
+.panorama .pipMessage:not(:empty) { animation: pipHello 0.45s var(--ease-spring); }
+.jump { animation: jump 0.68s var(--ease-spring); }
+output { animation: panelIn 0.38s var(--ease-spring) backwards; }
+dialog[open] { animation: panelIn 0.4s var(--ease-spring) backwards; }
+dialog::backdrop { background: #0b2c5755; backdrop-filter: blur(6px); }
+
+body.still .body, body.still .panel, body.still .plPanel,
+body.still .landing > *, body.still .landPhone, body.still .landFloat,
+body.still .gate.panel, body.still output, body.still dialog[open],
+body.still .weekDay.today .weekDot {
+  animation: none !important;
+}
+body.still button, body.still .chip, body.still .habit, body.still .tile,
+body.still .goalCard, body.still .landFeature, body.still .plSlot,
+body.still .todayRing, body.still .progress b {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .body, .panel, .plPanel, .landing > *, .landPhone, .landFloat,
+  .gate.panel, output, dialog[open], .weekDay.today .weekDot {
+    animation: none !important;
+  }
+  button, .chip, .habit, .tile, .goalCard, .landFeature, .plSlot,
+  .todayRing, .progress b, .trackMeter b, .pipeline b {
+    transition: none !important;
   }
 }

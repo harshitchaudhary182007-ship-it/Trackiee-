@@ -199,8 +199,8 @@ export function travel({
   const duration = mutedMotion()
     ? 0
     : preview
-      ? 3750
-      : Math.min(2450, 510 + Math.abs(target - from) * 2060);
+      ? 3400
+      : Math.min(2200, 680 + Math.abs(target - from) * 1750);
   let start,
     last = 0;
   setLocation(scene, from);
@@ -211,7 +211,9 @@ export function travel({
     if (!scene.isConnected) return;
     start ??= now;
     const t = duration ? Math.min((now - start) / duration, 1) : 1;
-    const p = t === 1 ? target : from + (target - from) * (t * t * (3 - 2 * t));
+    // Quintic smootherstep: gentle start, fluid middle, soft landing.
+    const eased = t * t * t * (t * (t * 6 - 15) + 10);
+    const p = t === 1 ? target : from + (target - from) * eased;
     setLocation(scene, p);
     if (!backwards && now - start - last > 480 && t < 0.88) {
       sound(

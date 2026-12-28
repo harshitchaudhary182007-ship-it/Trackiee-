@@ -1,4 +1,5 @@
 import "./demo.css";
+import "./glass.css"; // Round 3 glass experiment — remove this line + glass.css to strip it.
 
 // Round 2: showable demo + landing showcase + themes.
 //
@@ -153,38 +154,61 @@ export function seedDemoDb() {
 // welcome.html). No price, no testimonials, no invented numbers — only
 // features that actually exist in the app.
 export function landingHTML() {
-  const feature = (emoji, title, text) =>
-    `<div class="landFeature"><span aria-hidden="true">${emoji}</span><div><strong>${title}</strong><small>${text}</small></div></div>`;
+  const weekDots = Array.from({ length: 28 }, (_, n) =>
+    `<i class="${n % 7 === 6 ? "off" : n % 5 === 3 ? "mid" : "on"}"></i>`,
+  ).join("");
+  const feature = (cls, emoji, title, text, visual) =>
+    `<div class="landFeature ${cls}"><div class="landFeatHead"><span aria-hidden="true">${emoji}</span><div><strong>${title}</strong><small>${text}</small></div></div><div class="landVisual" aria-hidden="true">${visual}</div></div>`;
   return `<div class="landing">
   <div class="landHero">
-    <img src="./192.png" alt="" width="72" height="72">
-    <p class="landKicker">Your 2027 planner, with Pip 🐧</p>
-    <h2>Tick a habit.<br>Pip climbs the mountain.</h2>
-    <p class="landUsp">Missed a day? <strong>Pip waits, streak stays.</strong></p>
-    <div class="landCtas">
-      <a class="primary landDemoBtn" href="?demo=1">▶ Try the live demo</a>
-      <a class="landSignin" href="#signin">Sign in</a>
+    <div class="landCopy">
+      <div class="landBrand"><img src="./192.png" alt="" width="46" height="46"><p class="landKicker">Your 2027 planner, with Pip 🐧</p></div>
+      <h2>Tick a habit.<br><span class="landGrad">Pip climbs</span><br>the mountain.</h2>
+      <p class="landUsp">Missed a day? <strong>Pip waits, streak stays.</strong></p>
+      <div class="landCtas">
+        <a class="primary landDemoBtn" href="?demo=1">▶ Try the live demo</a>
+        <a class="landSignin" href="#signin">Sign in</a>
+      </div>
+      <small class="landNote">Demo needs no account and saves nothing — look around freely.</small>
+      <div class="landChips" aria-hidden="true"><span>🏔 Day Score /100</span><span>👑 Top 3</span><span>🌧 Rough Day mode</span></div>
     </div>
-    <small class="landNote">Demo needs no account and saves nothing — look around freely.</small>
+    <div class="landStage" aria-hidden="true">
+      <div class="landPhone">
+        <div class="landPhoneBar"><b>Trackiee</b><span>🔥 15</span></div>
+        <div class="landPhoneScore">
+          <div class="landRing"><b>73<small>/100</small></b></div>
+          <div><span class="dayScoreLabel">Day Score</span><strong>Pip's daily climb</strong><small>4/6 habits · 4/5 tasks</small></div>
+        </div>
+        <div class="landPhoneTop3">
+          <small>👑 TOP 3 TODAY</small>
+          <p class="done"><i>✓</i>Finish the report</p>
+          <p class="done"><i>✓</i>Call Mom</p>
+          <p><i></i>30-minute workout</p>
+        </div>
+        <div class="landPhoneWeek"><i class="on">✓</i><i class="on">✓</i><i class="on">✓</i><i class="on">✓</i><i class="on">✓</i><i class="on">✓</i><i class="today">✓</i></div>
+        <div class="landTrail"><span class="landPip">🐧</span><span class="landFlag">⚑</span></div>
+      </div>
+      <div class="landFloat landFloatA">🔥 <b>15 day streak</b></div>
+      <div class="landFloat landFloatB">❄ Rough day?<br><b>Streak frozen, not broken</b></div>
+    </div>
   </div>
-  <div class="landScore" aria-hidden="true">
-    <div class="landRing"><b>73<small>/100</small></b></div>
-    <div><span class="dayScoreLabel">Day Score</span><strong>One number for your whole day</strong>
-    <small>Habits + tasks. Hit 100 for the sunrise summit ☀</small></div>
-  </div>
-  <div class="landGrid">
-    ${feature("👑", "Top 3 Today", "Pin the three things that actually matter.")}
-    ${feature("🌧", "Rough Day mode", "Half the steps still counts. Streak frozen, not broken.")}
-    ${feature("🌅", "Sunday review", "Five questions, next week's Top 3, done in minutes.")}
-    ${feature("🧠", "Brain dump", "Dump everything; Trackiee sorts tasks, habits and goals.")}
-    ${feature("🏔", "Goals that climb", "Every step moves Pip toward your summit.")}
-    ${feature("🗓", "Your year in weeks", "Watch consistency light up, week by week.")}
+  <div class="landBento">
+    ${feature("landWide", "👑", "Top 3 Today", "Pin the three things that actually matter — the rest can wait.", `<div class="lvRows"><p class="done"><i>✓</i>Finish the report</p><p class="done"><i>✓</i>Call Mom</p><p><i></i>30-minute workout</p></div>`)}
+    ${feature("", "🌧", "Rough Day mode", "Half the steps still counts. Streak frozen, not broken.", `<div class="lvFreeze"><span>🔥 15</span><b>❄ frozen</b><span>🔥 16</span></div>`)}
+    ${feature("", "🌅", "Sunday review", "Five questions, next week's Top 3, done in minutes.", `<div class="lvDots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="mid"></i><i class="sun">☀</i></div>`)}
+    ${feature("", "🧠", "Brain dump", "Dump everything; Trackiee sorts tasks, habits and goals.", `<div class="lvDump"><span>gym daily</span><span>goal: read 12</span><span>buy milk</span></div>`)}
+    ${feature("", "🏔", "Goals that climb", "Every step moves Pip toward your summit.", `<div class="lvGoal"><div><b></b><span>🐧</span></div><small>7 / 12 books</small></div>`)}
+    ${feature("landWide", "🗓", "Your year in weeks", "Watch consistency light up, week by week — one glance, whole year.", `<div class="lvYear">${weekDots}</div>`)}
   </div>
   <ol class="landHow">
     <li><strong>Tick</strong><small>Check off a habit or task</small></li>
     <li><strong>Climb</strong><small>Pip moves uphill, score rises</small></li>
     <li><strong>Summit</strong><small>100 = sunrise. Share your card 📸</small></li>
   </ol>
+  <div class="landFinal">
+    <div><strong>See your climb before you commit.</strong><small>Open the demo, tick a few things, watch Pip move.</small></div>
+    <a class="primary landDemoBtn" href="?demo=1">▶ Try the live demo</a>
+  </div>
 </div>`;
 }
 

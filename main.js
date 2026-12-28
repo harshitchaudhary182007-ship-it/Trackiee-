@@ -437,6 +437,12 @@ function render(step = false) {
     prevScene && !prevScene.classList.contains("previewing")
       ? Number(prevScene.dataset.level)
       : null;
+  // Remember the Day Score ring position so the new ring can sweep
+  // from it instead of jumping (round 3 smooth motion).
+  const prevRing = step === true ? $(".todayRing") : null;
+  const prevLevel = prevRing
+    ? parseFloat(prevRing.style.getPropertyValue("--level"))
+    : null;
   document.body.classList.toggle("onToday", page === 0);
   stopClimb();
   document.body.classList.toggle("onGoals", page === 2);
@@ -493,6 +499,21 @@ function render(step = false) {
     if (start !== null && start !== to)
       travel({ from: start, to, db, dailyStep: true });
     else placeClimber(to);
+    const ring = $(".todayRing");
+    if (
+      ring &&
+      prevLevel !== null &&
+      Number.isFinite(prevLevel) &&
+      Math.abs(prevLevel - to * 100) > 0.01 &&
+      db.motion !== false &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      ring.style.setProperty("--level", prevLevel + "%");
+      void ring.offsetWidth;
+      requestAnimationFrame(() =>
+        ring.style.setProperty("--level", to * 100 + "%"),
+      );
+    }
   }
 }
 function panel(title, body, action = "", cls = "") {

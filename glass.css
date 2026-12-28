@@ -1,0 +1,305 @@
+/* ============================================================
+   ROUND 3 EXPERIMENT — Apple-style "liquid glass" layer.
+   ------------------------------------------------------------
+   TO REMOVE THE GLASS EFFECT ENTIRELY (one place):
+     1. Delete the `import "./glass.css";` line in demo.js
+     2. Delete this file (glass.css)
+   Nothing else depends on it: landing, demo, themes and the
+   smooth-motion system all keep working without it.
+   ============================================================ */
+
+/* Ambient colour field behind everything, so translucent
+   surfaces have something to refract. Fixed, GPU-cheap
+   gradients only — no images, no animation. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 42% at 12% -6%, #7cc4ff8c, transparent 68%),
+    radial-gradient(ellipse 48% 38% at 96% 8%, #a78bfa66, transparent 68%),
+    radial-gradient(ellipse 52% 40% at 88% 96%, #38d6c459, transparent 70%),
+    radial-gradient(ellipse 46% 36% at 4% 88%, #ffb02040, transparent 70%),
+    linear-gradient(180deg, #e8f4ff 0%, #eef6ff 45%, #e6f1fe 100%);
+}
+:root[data-theme="sunrise"] body::after {
+  background:
+    radial-gradient(ellipse 55% 42% at 12% -6%, #ffb02073, transparent 68%),
+    radial-gradient(ellipse 48% 38% at 96% 8%, #ff8a3d59, transparent 68%),
+    radial-gradient(ellipse 52% 40% at 88% 96%, #ffd9a859, transparent 70%),
+    linear-gradient(180deg, #fff6ec, #fffaf3 50%, #ffefe0);
+}
+:root[data-theme="forest"] body::after {
+  background:
+    radial-gradient(ellipse 55% 42% at 12% -6%, #34d39966, transparent 68%),
+    radial-gradient(ellipse 48% 38% at 96% 8%, #6ee7b759, transparent 68%),
+    radial-gradient(ellipse 52% 40% at 88% 96%, #a7f3d04d, transparent 70%),
+    linear-gradient(180deg, #ecf8f1, #f4fbf7 50%, #e2f4ea);
+}
+:root[data-theme="lavender"] body::after {
+  background:
+    radial-gradient(ellipse 55% 42% at 12% -6%, #c4b5fd80, transparent 68%),
+    radial-gradient(ellipse 48% 38% at 96% 8%, #a78bfa66, transparent 68%),
+    radial-gradient(ellipse 52% 40% at 88% 96%, #f0abfc4d, transparent 70%),
+    linear-gradient(180deg, #f4f0ff, #faf8ff 50%, #ece4ff);
+}
+:root[data-theme="midnight"] body::after {
+  background:
+    radial-gradient(ellipse 55% 42% at 12% -6%, #3b82f673, transparent 68%),
+    radial-gradient(ellipse 48% 38% at 96% 8%, #6366f159, transparent 68%),
+    radial-gradient(ellipse 52% 40% at 88% 96%, #0ea5e94d, transparent 70%),
+    linear-gradient(180deg, #dbe4f3, #e6edf8 50%, #cfdcf0);
+}
+
+/* Core glass recipe. The first background is the no-blur
+   fallback (near-solid, always readable); the translucent
+   version only applies where backdrop-filter works. */
+.panel,
+.gate.panel,
+dialog,
+.climbReadout,
+.landFeature,
+.landPhoneScore,
+.focus {
+  background: #ffffffF2;
+  border: 1px solid #ffffff;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 #ffffff59,
+    0 14px 36px #12437d14,
+    0 2px 8px #12437d0d;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .panel,
+  .gate.panel,
+  dialog,
+  .climbReadout,
+  .landFeature,
+  .landPhoneScore,
+  .focus {
+    background:
+      linear-gradient(125deg, #ffffffB8 0%, #ffffff7A 42%, #d9ecff66 100%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    backdrop-filter: blur(18px) saturate(165%);
+    border-color: #ffffffB3;
+  }
+  /* Smaller, repeated cards: lighter blur keeps mobile smooth. */
+  .habit,
+  .tile,
+  .goalCard,
+  .plSlot,
+  .themeBtn,
+  .landChips span,
+  .chip {
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+    backdrop-filter: blur(10px) saturate(150%);
+  }
+}
+.habit,
+.tile,
+.goalCard,
+.themeBtn {
+  background: linear-gradient(140deg, #ffffffC9, #e3f0ffA6);
+  border: 1px solid #ffffffCC;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 10px 26px #12437d12;
+}
+.habit.done {
+  background: linear-gradient(140deg, #d6ebffD9, #a9d2ffB8);
+  border-color: #7db8ff;
+}
+.chip {
+  background: #ffffffB8;
+  border: 1px solid #ffffffD9;
+  box-shadow: inset 0 1px 0 #ffffff, 0 6px 18px #12437d14;
+}
+.segments {
+  background: #dbe9f8B3;
+  border: 1px solid #ffffffA6;
+  box-shadow: inset 0 1px 3px #12437d14, inset 0 1px 0 #ffffff80;
+}
+.plSlot {
+  background: linear-gradient(135deg, #e8f5ffCC, #c9e5ffB3);
+  border-color: #ffffffCC;
+  box-shadow: inset 0 1px 0 #ffffff, 0 8px 20px #12437d10;
+}
+.plSlot.plEmpty { background: #ffffff8C; }
+.plRough { background: linear-gradient(150deg, #ffffffC9, #eef6ffA6); }
+.plRoughOn { background: linear-gradient(150deg, #e2efffD9, #cfe6ffB8); }
+.weekStrip { background: linear-gradient(125deg, #ffffffC4, #e2f0ff99); }
+
+/* Header + demo banner: dark/light glass bars. */
+header {
+  background: #ffffff8C;
+  border-bottom: 1px solid #ffffffB3;
+  box-shadow: inset 0 1px 0 #ffffffCC, 0 10px 30px #12437d0F;
+}
+.onToday header { background: #ffffff8C; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  header {
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+  }
+  .demoBanner {
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+  }
+}
+.demoBanner {
+  background: linear-gradient(90deg, #0b2c57D9, #076befCC);
+  border-bottom: 1px solid #ffffff40;
+  box-shadow: inset 0 1px 0 #ffffff33, 0 12px 30px #0b2c5733;
+}
+.demoBanner .demoGet {
+  background: #ffffffE6;
+  box-shadow: inset 0 1px 0 #ffffff, 0 6px 16px #00000026;
+}
+
+/* Buttons: glossy primary, glass secondary. */
+.primary,
+.landDemoBtn {
+  background: var(--blue);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--blue) 52%, white), var(--blue) 58%, color-mix(in srgb, var(--blue) 74%, black));
+  border: 1px solid #ffffff59;
+  box-shadow:
+    inset 0 1px 0 #ffffff73,
+    inset 0 -8px 16px #003a8c33,
+    0 12px 26px #076bef3D;
+}
+.landFinal .landDemoBtn {
+  background: linear-gradient(160deg, #ffffff, #e8f3ff);
+  border-color: #ffffff;
+  box-shadow: inset 0 1px 0 #ffffff, 0 12px 26px #0000002E;
+}
+.edit,
+.round:not(.blue),
+.playClimb {
+  background: #ffffffB3;
+  border: 1px solid #ffffffCC;
+  box-shadow: inset 0 1px 0 #ffffff, 0 6px 16px #12437d12;
+}
+input,
+textarea,
+select,
+#quick {
+  background: #ffffffB8;
+  border: 1px solid #ffffffCC;
+  box-shadow: inset 0 1px 3px #12437d0F, inset 0 1px 0 #ffffff;
+}
+.gate.panel input { background: #ffffffCC; }
+
+/* Landing glass: hero sheen, floating cards, phone. */
+.landHero {
+  background:
+    radial-gradient(ellipse 70% 55% at 85% -10%, #9fd8ffB3, transparent 65%),
+    radial-gradient(ellipse 55% 45% at -10% 110%, #c9b8ff80, transparent 65%),
+    linear-gradient(155deg, #dff1ffB8 0%, #f4faff8C 52%, #e7f3ffA6 100%);
+  border-color: #ffffffD9;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 #ffffff59,
+    0 28px 64px #12437d24;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .landHero,
+  .landFloat,
+  .landPhone {
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+  }
+}
+.landPhone {
+  background: linear-gradient(165deg, #ffffffD9, #eef6ffB8);
+  border-color: #ffffffE6;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 #ffffff66,
+    0 34px 64px #0d3a7026,
+    0 4px 14px #0d3a7014;
+}
+.landFloat {
+  background: #ffffffC9;
+  border-color: #ffffffE6;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 18px 38px #0d3a7026;
+}
+.landChips span { background: #ffffffA6; }
+.landHow li::before { border: 1px solid #ffffff66; }
+.landFinal {
+  background: linear-gradient(120deg, #0b2c57E0, #076befD9);
+  border: 1px solid #ffffff40;
+  box-shadow: inset 0 1px 0 #ffffff40, 0 20px 44px #076bef38;
+}
+
+/* Mobile: floating glass dock instead of a flat bar. */
+@media (max-width: 820px) {
+  /* No backdrop-filter on the header here: it would become the
+     containing block for the fixed bottom nav and pin it to the top. */
+  header {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #ffffffD9;
+  }
+  nav {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    padding: 7px 6px;
+    border-radius: 28px;
+    background: #ffffffB8;
+    border: 1px solid #ffffffD9;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 18px 42px #0d3a7030,
+      0 3px 10px #0d3a701A;
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    nav {
+      background: linear-gradient(140deg, #ffffffC9, #e6f2ffA6);
+      -webkit-backdrop-filter: blur(20px) saturate(175%);
+      backdrop-filter: blur(20px) saturate(175%);
+    }
+  }
+  nav button { border-radius: 21px; }
+  nav button.active {
+    background: var(--blue);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--blue) 52%, white), var(--blue));
+    color: #fff;
+    box-shadow: inset 0 1px 0 #ffffff66, 0 8px 18px #076bef40;
+  }
+  .panel, .gate.panel, .climbReadout {
+    -webkit-backdrop-filter: blur(14px) saturate(155%);
+    backdrop-filter: blur(14px) saturate(155%);
+  }
+}
+
+/* Toast: dark glass pill. */
+output {
+  background: #122c50D9;
+  border: 1px solid #ffffff33;
+  box-shadow: inset 0 1px 0 #ffffff2E, 0 16px 36px #0b2c5740;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  output {
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+  }
+}
+
+/* Reduced transparency: solid surfaces, no blur. */
+@media (prefers-reduced-transparency: reduce) {
+  .panel, .gate.panel, dialog, .climbReadout, .landFeature,
+  .landPhoneScore, .focus, .habit, .tile, .goalCard, .themeBtn,
+  .chip, header, .demoBanner, .landHero, .landPhone, .landFloat,
+  nav, output, input, textarea, select, #quick {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .demoBanner, .landFinal, output { background: #0b2c57; }
+  body::after { background: #ecf4ff; }
+}
