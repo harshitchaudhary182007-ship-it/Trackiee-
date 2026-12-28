@@ -1,0 +1,268 @@
+/* ============================================================
+   ROUND 8: reel-style bento dashboard (layout inspiration only,
+   Trackiee blue/Pip/mountain identity throughout).
+   Loaded after appearance.css; uses theme variables so all
+   9 themes + day/night + glass keep working. Removing glass.css
+   does not affect this file.
+   ============================================================ */
+
+:root {
+  --font-serif: "Fraunces", "Playfair Display", Georgia, "Noto Serif Devanagari", serif;
+}
+
+/* Serif display accent: greeting + bento headings (reel feel),
+   Sora/Jakarta stay for UI. */
+.homeCopy h1,
+.bSerif,
+.bCard .bHead + .bBig,
+.bRooms .bRoom strong {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+}
+.homeCopy h1 { font-weight: 600; }
+.bEyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.bHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.bHead small { color: var(--muted); font-weight: 600; white-space: nowrap; }
+.bBig { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.bBig small { font-size: 14px; color: var(--muted); font-weight: 600; }
+.bHint { color: var(--muted); }
+.bBar {
+  height: 10px; border-radius: 99px; overflow: hidden;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  margin: 8px 0 6px;
+}
+.bBar b {
+  display: block; height: 100%; width: var(--p, 0%);
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent2), var(--accent));
+  transition: width 0.55s var(--ease-out-soft, ease);
+}
+.bChips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.bChips span, .bChips button {
+  padding: 5px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent-ink);
+}
+.bChips button.bChipOn { background: var(--accent); color: #fff; }
+.bStepRow { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.bStep {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent-ink);
+  transition: transform 0.18s var(--ease-spring, ease);
+}
+.bStep:active { transform: scale(0.9); }
+.bStepLabel { color: var(--muted); font-weight: 600; font-size: 13px; }
+.bLink { color: var(--accent-ink); font-weight: 700; margin-top: 10px; display: inline-flex; gap: 5px; align-items: center; }
+
+/* ---------- Hero extras: progress bar, markers, level pill ---------- */
+.heroBento { width: 100%; max-width: 520px; display: grid; gap: 9px; }
+.heroProgressRow { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 14px; }
+.heroProgressRow .bBar { flex: 1; margin: 0; height: 12px; background: #ffffffa6; box-shadow: inset 0 1px 3px #1547871f; }
+.heroMarkers { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.heroMarkers i {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font-style: normal; font-size: 11px; color: #fff;
+  background: color-mix(in srgb, var(--accent) 26%, #fff);
+  transition: transform 0.3s var(--ease-spring, ease), background 0.3s ease;
+}
+.heroMarkers i.on { background: linear-gradient(140deg, var(--accent2), var(--accent)); transform: translateY(-2px); }
+.heroPills { display: flex; gap: 8px; flex-wrap: wrap; }
+.heroPill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 13px; border-radius: 99px; font-weight: 800; font-size: 13px;
+  background: #ffffffe6; color: var(--accent-ink);
+  box-shadow: 0 4px 16px #1547871a; backdrop-filter: blur(10px);
+}
+.heroPill.level { background: linear-gradient(120deg, var(--accent2), var(--accent)); color: #fff; }
+:root[data-mode="night"] .heroPill { background: #16283fe6; color: var(--accent2); }
+:root[data-mode="night"] .heroPill.level { color: #fff; }
+:root[data-mode="night"] .heroProgressRow .bBar { background: #ffffff2b; }
+
+/* ---------- Bento grids ---------- */
+.bentoTop, .bentoMid, .bPlanRow {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px; margin-bottom: 18px; align-items: stretch;
+}
+.bentoTop .panel, .bentoMid .panel, .bPlanRow .panel, .bBodyRow .panel { margin-bottom: 0; height: 100%; }
+.bHabits { grid-column: span 6; }
+.bWater { grid-column: span 3; }
+.bSleep { grid-column: span 3; }
+.bGrowth, .bRhythm, .bRooms { grid-column: span 4; }
+.bPlanRow .todaysTasks { grid-column: span 7; }
+.bPlanSide { grid-column: span 5; display: grid; gap: 18px; align-content: start; }
+.bPlanSide .panel { height: auto; }
+.bBodyRow {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px; margin-bottom: 18px; align-items: stretch;
+}
+
+/* Habits as a 5x2 tile grid (reel proportions) */
+.bHabits .habitGrid {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;
+}
+.bHabits .habit {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: 5px; padding: 13px 7px 11px; border-radius: 19px; min-height: 112px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  border: 1px solid var(--edge);
+  transition: transform 0.22s var(--ease-spring, ease), background 0.3s ease, border-color 0.3s ease;
+}
+.bHabits .habit:hover { transform: translateY(-3px); }
+.bHabits .habit:active { transform: scale(0.96); }
+.bHabits .habit .art { width: 38px; height: 38px; }
+.bHabits .habit strong { font-size: 12.5px; line-height: 1.25; }
+.bHabits .habit small { font-size: 10.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 2px; }
+.bHabits .habit .circle {
+  order: -1; align-self: flex-end; width: 22px; height: 22px;
+  border-radius: 50%; display: grid; place-items: center;
+  border: 2px solid color-mix(in srgb, var(--accent) 35%, transparent); color: #fff;
+}
+.bHabits .habit.done {
+  background: linear-gradient(150deg, var(--accent2), var(--accent));
+  border-color: transparent; color: #fff;
+}
+.bHabits .habit.done small { color: #ffffffd9; }
+.bHabits .habit.done .circle { background: #fff; color: var(--accent); border-color: #fff; }
+.bHabits .habit.add { justify-content: center; color: var(--accent-ink); font-weight: 800; }
+
+/* Water widget */
+.bWaterBody { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.bGlass { width: 104px; transition: transform 0.25s var(--ease-spring, ease); }
+.bGlass:hover { transform: translateY(-3px) rotate(-1.5deg); }
+.bGlass .vessel { width: 100%; height: auto; }
+.bWaterSide { display: grid; justify-items: center; width: 100%; }
+.bDots { display: flex; gap: 5px; margin: 7px 0 2px; }
+.bDots i { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.bDots i.on { background: linear-gradient(140deg, var(--accent2), var(--accent)); }
+.bWater .bStepRow { justify-content: center; flex-wrap: nowrap; }
+.bPour { border-radius: 99px; padding: 9px 13px; font-weight: 800; white-space: nowrap; }
+
+/* Sleep arc widget */
+.bArc { position: relative; max-width: 210px; margin: 2px auto 0; }
+.bArc svg { width: 100%; height: auto; display: block; }
+.bArcTrack { stroke: color-mix(in srgb, var(--accent) 16%, transparent); }
+.bArcFill { stroke: var(--accent); transition: stroke-dashoffset 0.55s var(--ease-out-soft, ease); }
+.bArcText { position: absolute; inset: auto 0 2px; display: grid; justify-items: center; text-align: center; }
+.bArcText small { color: var(--muted); font-weight: 600; }
+.bSleepCtl { justify-content: center; }
+.bSleepCtl input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); height: 34px; }
+
+/* Growth / level card */
+.bGrowthBody { display: flex; gap: 15px; align-items: center; }
+.bPipBadge { position: relative; flex-shrink: 0; display: grid; justify-items: center; }
+.bPipBadge .art { width: 74px; height: 74px; }
+.bPipBadge b {
+  position: relative; z-index: 2;
+  margin-top: -13px; padding: 3px 11px; border-radius: 99px; font-size: 12px;
+  background: linear-gradient(120deg, var(--accent2), var(--accent)); color: #fff;
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.bGrowthSide { min-width: 0; flex: 1; }
+.bGrowthSide .bSerif { font-size: 21px; font-weight: 600; }
+.bGrowthSide small { color: var(--muted); font-weight: 600; }
+
+/* Rhythm heatmap */
+.bRhyWrap { display: flex; gap: 7px; align-items: stretch; }
+.bRhyDays { display: grid; grid-template-rows: repeat(7, 1fr); gap: 4px; font-size: 10px; font-weight: 800; color: var(--muted); }
+.bRhyDays span { display: grid; place-items: center; }
+.bRhyGrid { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; min-width: 0; }
+.bRhyCol { display: grid; grid-template-rows: repeat(7, 1fr); gap: 4px; }
+.bRhy { display: block; width: 100%; aspect-ratio: 1; max-height: 17px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.bRhy.l1 { background: color-mix(in srgb, var(--accent) 32%, transparent); }
+.bRhy.l2 { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.bRhy.l3 { background: color-mix(in srgb, var(--accent) 80%, transparent); }
+.bRhy.l4 { background: linear-gradient(140deg, var(--accent2), var(--accent)); box-shadow: 0 2px 7px color-mix(in srgb, var(--accent) 50%, transparent); }
+.bRhy.frozen { background: #bae6fd; box-shadow: inset 0 0 0 1.5px #38bdf8; }
+.bRhy.future { opacity: 0.25; }
+.bRhy.sel { outline: 2px solid #f59e0b; outline-offset: 1px; }
+.bRhyLegend { display: flex; align-items: center; gap: 5px; margin-top: 11px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.bRhyLegend .bRhy { width: 12px; height: 12px; flex-shrink: 0; }
+.bRhyFrozen { margin-left: auto; }
+
+/* Life rooms */
+.bRoomGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bRoom {
+  display: grid; justify-items: start; gap: 3px; text-align: left;
+  padding: 14px; border-radius: 19px; min-height: 104px; align-content: start;
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  border: 1px solid var(--edge);
+  transition: transform 0.22s var(--ease-spring, ease);
+}
+.bRoom:hover { transform: translateY(-3px); }
+.bRoom:active { transform: scale(0.97); }
+.bRoomIcon {
+  width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center;
+  background: linear-gradient(140deg, var(--accent2), var(--accent)); color: #fff;
+  margin-bottom: 5px;
+}
+.bRoom strong { font-size: 16.5px; font-weight: 600; }
+.bRoom small { color: var(--muted); font-weight: 600; line-height: 1.35; }
+
+/* Movement / Energy / Meals */
+.bFaces { display: flex; justify-content: space-between; gap: 4px; margin: 4px 0 10px; }
+.bFaces button { display: grid; justify-items: center; gap: 2px; padding: 7px 4px; border-radius: 16px; flex: 1; min-width: 0; transition: transform 0.2s var(--ease-spring, ease), background 0.25s ease; }
+.bFaces button svg { width: 40px; height: 40px; }
+.bFaces button small { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+.bFaces button.selected { background: color-mix(in srgb, var(--accent) 15%, transparent); transform: translateY(-3px); }
+.bFaces button.selected small { color: var(--accent-ink); }
+.bMealList { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+.bMealList span {
+  padding: 7px 12px; border-radius: 99px; font-weight: 700; font-size: 13px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent); color: var(--ink);
+}
+.bMealList .bMealEmpty { background: none; color: var(--muted); padding-left: 0; }
+.bMealForm { display: flex; gap: 8px; }
+.bMealForm input {
+  flex: 1; min-width: 0; padding: 11px 15px; border-radius: 99px;
+  border: 1.5px solid var(--edge); background: var(--surface); color: var(--ink);
+}
+.bMealForm button { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
+.bMove .bStepRow { justify-content: space-between; }
+
+/* Night readability */
+:root[data-mode="night"] .bHabits .habit,
+:root[data-mode="night"] .bRoom { background: color-mix(in srgb, var(--accent) 13%, var(--surface)); }
+:root[data-mode="night"] .bMealForm input { background: #0f2038; }
+:root[data-mode="night"] .bRhy.frozen { background: #155e75; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1020px) {
+  .bHabits { grid-column: span 12; }
+  .bWater, .bSleep { grid-column: span 6; }
+  .bGrowth, .bRhythm, .bRooms { grid-column: span 6; }
+  .bRooms { grid-column: span 12; }
+  .bRoomGrid { grid-template-columns: repeat(4, 1fr); }
+  .bPlanRow .todaysTasks, .bPlanSide { grid-column: span 12; }
+  .bBodyRow { grid-template-columns: 1fr 1fr; }
+  .bMeals { grid-column: span 2; }
+}
+@media (max-width: 640px) {
+  .bentoTop, .bentoMid, .bPlanRow, .bBodyRow { gap: 13px; margin-bottom: 13px; }
+  .bHabits .habitGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bHabits .habit { min-height: 104px; }
+  .bWater, .bSleep, .bGrowth, .bRhythm, .bRooms { grid-column: span 12; }
+  .bRoomGrid { grid-template-columns: 1fr 1fr; }
+  .bBodyRow { grid-template-columns: 1fr; }
+  .bMeals { grid-column: auto; }
+  .heroBento { max-width: 100%; }
+  .bFaces button svg { width: 34px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bHabits .habit, .bRoom, .bGlass, .bBar b, .bArcFill, .heroMarkers i { transition: none; }
+}
+body.still .bHabits .habit, body.still .bRoom, body.still .bGlass,
+body.still .bBar b, body.still .bArcFill, body.still .heroMarkers i { transition: none; }

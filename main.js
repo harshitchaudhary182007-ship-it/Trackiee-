@@ -24,6 +24,7 @@ import {
 } from "./planner.js";
 import { DEMO_KEY, isDemoURL, seedDemoDb, landingHTML } from "./demo.js";
 import { calendarView } from "./calendar.js";
+import { xpStats, waterCard, sleepCard, growthCard, rhythmCard, roomsCard, bodyRow } from "./bento.js";
 import {
   THEMES,
   MODES,
@@ -283,7 +284,7 @@ const record = () =>
 const dailyAction =
   /^(tick|edit$|habit|task|water|sip|mood|sleep|steps|work|pl(pin|unpin|topcheck|rough|forgive|carry|nextadd))/;
 const dailyFields =
-  "#quick input,#quick button,#journal,[form=health],#health input,#health textarea,#health button,#top3add input,#top3add button,#braindump textarea,#braindump button,#review textarea,#review input,#review button,#calquick,#calquick input,#calquick button";
+  "#quick input,#quick button,#journal,#sleepRange,#mealadd input,#mealadd button,[form=health],#health input,#health textarea,#health button,#top3add input,#top3add button,#braindump textarea,#braindump button,#review textarea,#review input,#review button,#calquick,#calquick input,#calquick button";
 function rollover() {
   const current = now();
   if (current === today) return false;
@@ -384,7 +385,8 @@ function todayHeader(heading, word, dateLine) {
   const { habits, habitsDone, tasks, tasksDone, total, done, level, rough, target } =
       dailyProgress(),
     pct = percent(level),
-    summit = total > 0 && level === 1;
+    summit = total > 0 && level === 1,
+    xp = xpStats(db);
   const shortcuts = [
     btn(
       "nav3",
@@ -412,6 +414,11 @@ function todayHeader(heading, word, dateLine) {
  <div class="line">${dateLine}</div>
  <h1>${heading}</h1>
  <div class="homeChips">${shortcuts}</div>
+ <div class="heroBento">
+   <div class="heroProgressRow"><span>${habitsDone} of ${habits.length} habits</span><div class="bBar" role="progressbar" aria-valuenow="${habits.length ? Math.round((habitsDone / habits.length) * 100) : 0}" aria-valuemin="0" aria-valuemax="100" aria-label="Habits progress ${habits.length ? Math.round((habitsDone / habits.length) * 100) : 0} percent"><b style="--p:${habits.length ? (habitsDone / habits.length) * 100 : 0}%"></b></div><span>${habits.length ? Math.round((habitsDone / habits.length) * 100) : 0}%</span></div>
+   <div class="heroMarkers" aria-hidden="true">${habits.map((h) => `<i class="${record().done.includes(h.id) ? "on" : ""}">★</i>`).join("")}</div>
+   <div class="heroPills"><span class="heroPill">✨ +${done} small win${done === 1 ? "" : "s"} today</span><span class="heroPill level">🏔 Level ${xp.level} · ${xp.xp.toLocaleString()} XP</span></div>
+ </div>
  <div class="climbReadout ${summit ? "dailySummit sunrise" : ""}" aria-label="Day Score">
  <div class="todayRing" style="--level:${level * 100}%" aria-live="polite" aria-label="Day Score ${pct} out of 100, ${done} of ${total} daily steps complete"><b><span>${pct}</span><small>/100</small></b></div>
  <div><span class="dayScoreLabel">Day Score</span><strong>${summit ? "☀ Sunrise summit!" : rough ? "Rough Day climb 🌧" : "Pip’s daily climb"}</strong><div class="countLinks">
@@ -635,6 +642,12 @@ function weekStrip() {
     <div class="weekFlame">🔥 ${streak()} day streak<small>${active} of last 7 days active</small></div>
     <div class="weekDays">${cells}</div></section>`;
 }
+function bentoCtx() {
+  return {
+    db, day, today, record, esc, btn, i, sticker, vessel, face, moods,
+    shift, date, fmt, locked, isFrozen,
+  };
+}
 function dashboard() {
   const r = record(),
     { habits: habitsForDay, habitsDone: count, tasksDone } = dailyProgress(),
@@ -656,7 +669,7 @@ function dashboard() {
     "Daily habits",
     `<div class="habitGrid">${cards || "<p>" + (total ? "No habits in this view." : "Add your first daily habit.") + "</p>"}${editing ? btn("habit", i("Plus") + "Add habit", "habit add") : ""}</div>`,
     `<div class="tools"><div class="segments">${["All", "To do", "Done"].map((s, n) => btn("filter" + n, s, filter === n ? "chosen" : "")).join("")}</div>${btn("edit", editing ? "Done" : i("Pencil", 15) + "Edit", "edit")}${tool("habit", "Plus", "Add habit", "blue round")}</div>`,
-    "habits",
+    "habits bHabits",
   );
   const progress = `<div class="progress"><b style="--p:${pct}%"></b>${count} of ${total} done</div>`;
   const tasks = panel(
@@ -668,14 +681,18 @@ function dashboard() {
     `<div class="line">${r.tasks.length ? "<small>" + tasksDone + " of " + r.tasks.length + " done</small>" : ""}${tool("task", "Plus", "Add task")}</div>`,
     "todaysTasks",
   );
-  const mood = panel(
-    i("Smile", 22) + "How are you feeling?",
-    `<div class="faces">${moods.map((m, j) => btn("mood" + j, face(j) + m, r.mood === j ? "selected" : "")).join("")}</div>`,
-  );
   const planner = plannerSections(plannerCtx());
-  return `${weekStrip()}${planner.topRow}<div class="dayGrid">${habits.replace("Daily habits</h2>", "Daily habits</h2>" + progress)}<div class="planStack">${tasks}${day === today ? clockCard() : ""}</div></div>
-     ${locked() ? "" : planner.dump}
-     <div class="columns"><div>${water()}</div><div>${mood}${panel(i("NotebookPen") + "Journal", '<textarea id="journal" aria-label="Journal" placeholder="What’s on your mind?">' + esc(r.journal) + "</textarea>")}</div></div>${reviewSection(plannerCtx())}${summary()}${shelf()}`;
+  const ctx = bentoCtx();
+  // Round 8 bento: habits tiles + water + sleep, movement/energy/
+  // meals, growth + rhythm + life rooms — Top 3 / Rough Day stay
+  // right under the hero, brain dump + review below.
+  return `${weekStrip()}${planner.topRow}
+  <div class="bentoTop">${habits.replace("Daily habits</h2>", "Daily habits</h2>" + progress)}${waterCard(ctx)}${sleepCard(ctx)}</div>
+  ${bodyRow(ctx)}
+  <div class="bentoMid">${growthCard(ctx)}${rhythmCard(ctx)}${roomsCard(ctx)}</div>
+  <div class="bPlanRow">${tasks}<div class="bPlanSide">${day === today ? clockCard() : ""}${panel(i("NotebookPen") + "Journal", '<textarea id="journal" aria-label="Journal" placeholder="What’s on your mind?">' + esc(r.journal) + "</textarea>")}</div></div>
+  ${locked() ? "" : planner.dump}
+  ${reviewSection(plannerCtx())}${summary()}${shelf()}`;
 }
 function face(n) {
   const eyes = [
@@ -1786,6 +1803,23 @@ document.addEventListener("click", (e) => {
     document.querySelectorAll(".fund .vessel")[j]?.classList.add("depositing");
 });
 app.oninput = (e) => {
+  if (e.target.id === "sleepRange") {
+    // Round 8 sleep widget: same record().sleep the Health page uses.
+    record().sleep = +e.target.value;
+    save();
+    const label = $("#sleepHours");
+    if (label)
+      label.innerHTML =
+        (+e.target.value ? String(+e.target.value) : "0") + "<small> hrs</small>";
+    const arc = $(".bArcFill");
+    if (arc) {
+      const len = Math.PI * 52;
+      arc.style.strokeDashoffset = String(
+        len * (1 - Math.min(1, +e.target.value / 8)),
+      );
+    }
+    return;
+  }
   if (plannerInput(e, plannerCtx())) return;
   const form = e.target.form;
   if (form?.id === "health" && form.checkValidity()) {
@@ -1828,6 +1862,14 @@ app.onsubmit = (e) => {
     if (!name || day < today) return;
     (db.days[day] ??= emptyDay()).tasks.push({ name });
     toast("Task added for " + fmt(day, { month: "short", day: "numeric" }));
+  }
+  if (f.id === "mealadd") {
+    const meal = (v.meal || "").trim();
+    if (meal) {
+      const r = record();
+      r.meals = r.meals?.trim() ? r.meals.trim() + ", " + meal : meal;
+      toast("Meal logged 🍽");
+    }
   }
   if (f.id === "health") Object.assign(record(), v);
   if (f.id === "reset") db.months[day.slice(0, 7)] = v;

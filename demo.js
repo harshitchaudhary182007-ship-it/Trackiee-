@@ -2,6 +2,7 @@ import "./demo.css";
 import "./glass.css"; // Round 3 glass experiment — remove this line + glass.css to strip it.
 import "./appearance.css"; // Round 4 font/themes — after glass so themes win; independent of it.
 import "./scene.css"; // Round 5 living hero scene — independent of glass too.
+import "./bento.css"; // Round 8 bento dashboard — theme vars only, glass-independent.
 import { themeButtonHTML } from "./appearance.js";
 import { sceneFxHTML } from "./scene.js";
 export { THEMES, applyTheme } from "./appearance.js";
@@ -47,12 +48,17 @@ const shiftKey = (k, n) => {
 // goals mid-climb and a year of history for the dots/weeks views.
 export function seedDemoDb() {
   const today = keyOf(new Date());
+  // Round 8: 10 habits so the bento tile grid reads 5x2 like the reel.
   const habits = [
     "Morning walk",
     "Drink 2L water",
     "Read 10 pages",
     "Meditate",
     "No sugar",
+    "Stretch",
+    "Journal",
+    "No phone AM",
+    "Tidy desk",
     "Plan tomorrow",
   ].map((name, id) => ({ name, id, art: id }));
   const days = {};
@@ -63,13 +69,13 @@ export function seedDemoDb() {
     const k = shiftKey(today, -back);
     // Keep the last two weeks solid so the streak reads well; older days vary.
     const doneCount =
-      back <= 13 ? 4 + Math.floor(rnd() * 3) : Math.floor(rnd() * 7);
+      back <= 13 ? 7 + Math.floor(rnd() * 3) : Math.floor(rnd() * 11);
     days[k] = {
       tasks:
         rnd() > 0.55
           ? [{ name: "Review the day", done: back <= 2 || rnd() > 0.3 }]
           : [],
-      done: habits.slice(0, Math.min(6, doneCount)).map((h) => h.id),
+      done: habits.slice(0, Math.min(10, doneCount)).map((h) => h.id),
       water: 3 + Math.floor(rnd() * 6),
       mood: 1 + Math.floor(rnd() * 4),
       focus: rnd() > 0.5 ? 25 : 0,
@@ -87,8 +93,8 @@ export function seedDemoDb() {
   ];
   days[today] = {
     tasks,
-    done: [0, 1, 2, 3],
-    water: 5,
+    done: [0, 1, 2, 3, 4, 5, 6],
+    water: 6,
     mood: 3,
     journal: "Good climb so far. Workout after lunch, then plan tomorrow.",
     sleep: 7.5,
@@ -233,7 +239,7 @@ export function landingHTML() {
         <div class="landPhoneBar"><b>Trackiee</b><span>🔥 15</span></div>
         <div class="landPhoneScore">
           <div class="landRing"><b>73<small>/100</small></b></div>
-          <div><span class="dayScoreLabel">Day Score</span><strong>Pip's daily climb</strong><small>4/6 habits · 4/5 tasks</small></div>
+          <div><span class="dayScoreLabel">Day Score</span><strong>Pip's daily climb</strong><small>7/10 habits · 4/5 tasks</small></div>
         </div>
         <div class="landPhoneTop3">
           <small>👑 TOP 3 TODAY</small>
