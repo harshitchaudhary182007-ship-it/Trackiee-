@@ -22,14 +22,17 @@ import {
   plannerSubmit,
   plannerInput,
 } from "./planner.js";
+import { DEMO_KEY, isDemoURL, seedDemoDb, landingHTML } from "./demo.js";
 import {
-  DEMO_KEY,
-  isDemoURL,
-  seedDemoDb,
-  landingHTML,
   THEMES,
-  applyTheme,
-} from "./demo.js";
+  MODES,
+  BACKGROUNDS,
+  normalizeAppearance,
+  applyAppearance,
+  readMirror,
+  registerAppearance,
+  themeButtonHTML,
+} from "./appearance.js";
 import { vessel } from "./vessel.js";
 import { sticker, picker, pop, burst } from "./feedback.js";
 import {
@@ -184,6 +187,37 @@ if (demo && db.demoSeedDay !== now()) {
   } catch {}
 }
 ensurePlanner(db);
+// Round 4 appearance: db.theme (existing) + db.appearance {mode,bg}.
+// Real app adopts the landing mirror once; demo never reads/writes it,
+// so playing with themes in the demo cannot touch real preferences.
+if (!demo && !db.appearance) {
+  const mirror = readMirror();
+  if (mirror) {
+    db.theme = mirror.theme;
+    db.appearance = { mode: mirror.mode, bg: mirror.bg };
+  }
+}
+const appearanceState = () =>
+  normalizeAppearance({
+    theme: db.theme,
+    mode: db.appearance?.mode,
+    bg: db.appearance?.bg,
+  });
+function setAppearance(next) {
+  const s = normalizeAppearance(next);
+  db.theme = s.theme;
+  db.appearance = { mode: s.mode, bg: s.bg };
+  applyAppearance(s, { mirror: !demo });
+  save();
+}
+registerAppearance({
+  get: appearanceState,
+  set: setAppearance,
+  onClose: () => {
+    if (page === 10) render(); // keep Settings picker in sync
+  },
+});
+applyAppearance(appearanceState(), { mirror: !demo });
 if (db.goals.some((g) => !g.history)) {
   for (const g of db.goals) if (!g.history) logGoal(g);
   try {
@@ -456,7 +490,7 @@ function render(step = false) {
       : fmt(day, { weekday: "long" }) + "'s plan";
   const word = db.words[year()] || "Growth";
   const dateLine = `${btn("nav1", i("CalendarDays", 17) + fmt(day, { weekday: "long", month: "long", day: "numeric", year: "numeric" }), "date")}${day !== today ? btn("now", "Today", "chip") : ""}`;
-  applyTheme(db.theme);
+  applyAppearance(appearanceState());
   document.body.classList.toggle("demoMode", demo);
   const demoBanner = demo
     ? `<div class="demoBanner"><span class="demoTag">DEMO</span><span>You're exploring Trackiee — tap around, tick things. Nothing is saved to an account.</span>${btn("demoget", "Get Trackiee", "demoGet")}${btn("demoexit", "Exit demo")}</div>`
@@ -472,7 +506,7 @@ function render(step = false) {
       ),
     )
     .join("")}</nav>
-<div class="profile">${soundButton()}${tool("nav10", "Settings", "Settings", "gear")}${btn("nav10", db.avatar == null ? esc(Array.from(db.name || "T")[0].toUpperCase()) : sticker(db.avatar), "avatar", "Your profile")}</div></div></header>
+<div class="profile">${themeButtonHTML()}${soundButton()}${tool("nav10", "Settings", "Settings", "gear")}${btn("nav10", db.avatar == null ? esc(Array.from(db.name || "T")[0].toUpperCase()) : sticker(db.avatar), "avatar", "Your profile")}</div></div></header>
 <main class="wrap ${page ? "inside" : "home"}">${
     page
       ? `<section class="hero"><div class="line">${dateLine}</div>
@@ -1253,17 +1287,21 @@ ${a === "goals" ? '<details class="goalArt"><summary>Goal character</summary>' +
   };
 }
 function themePicker() {
-  const current = THEMES.some((t) => t.id === db.theme) ? db.theme : "trackiee";
+  const s = appearanceState();
+  const modeName = MODES.find((m) => m.id === s.mode)?.name || "Day";
+  const bgName = BACKGROUNDS.find((b) => b.id === s.bg)?.name || "Mountain";
   return panel(
     "Theme",
     `<div class="themeGrid">${THEMES.map((t, n) =>
       btn(
         "theme" + n,
-        `<span class="themeSwatch" style="background:${t.swatch}"></span>${t.name}${t.id === current ? " ✓" : ""}`,
-        "themeBtn" + (t.id === current ? " chosen" : ""),
+        `<span class="themeSwatch" style="background:${t.swatch}"></span>${t.name}${t.id === s.theme ? " ✓" : ""}`,
+        "themeBtn" + (t.id === s.theme ? " chosen" : ""),
         "Use " + t.name + " theme",
       ),
-    ).join("")}</div><small>Accents change; Pip and the mountain stay.</small>`,
+    ).join("")}</div>
+    <button type="button" class="primary appearStudioBtn" data-appear-open>🎨 Day/Night + backgrounds</button>
+    <small class="appearSummary">Now: ${modeName} mode · ${bgName} background. Accents change; Pip and the mountain stay. The 🎨 button in the top bar opens this anywhere.</small>`,
   );
 }
 function preferences() {
@@ -1569,9 +1607,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (a === "theme") {
-    db.theme = THEMES[j]?.id || "trackiee";
-    applyTheme(db.theme);
-    save();
+    setAppearance({ ...appearanceState(), theme: THEMES[j]?.id });
     render();
     toast("Theme: " + (THEMES[j]?.name || "Trackiee Blue"));
     return;

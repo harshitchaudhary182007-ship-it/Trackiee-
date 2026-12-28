@@ -8,6 +8,43 @@
     />
     <meta name="theme-color" content="#edf5ff" />
     <title>Trackiee</title>
+    <!-- Round 4 font: Sora (display) + Plus Jakarta Sans (body).
+         display=swap + system fallbacks in appearance.css keep the
+         PWA looking right offline / before the webfont arrives. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap"
+    />
+    <script>
+      // Paint the saved theme/mode/background before first render
+      // (no flash of the wrong theme). Mirror written by appearance.js;
+      // the app re-applies from db right after load. Demo is excluded:
+      // it always starts from its own seeded appearance.
+      try {
+        if (!/[?&]demo=(1|true)/.test(location.search)) {
+          var a = JSON.parse(
+            localStorage.getItem("trackiee-appearance-v1") || "null",
+          );
+          if (a) {
+            var r = document.documentElement;
+            r.dataset.theme = a.theme || "trackiee";
+            r.dataset.bg = a.bg || "mountain";
+            r.dataset.modeChoice = a.mode || "day";
+            r.dataset.mode =
+              a.bg === "starry" || a.mode === "night"
+                ? "night"
+                : a.mode === "auto" &&
+                    matchMedia("(prefers-color-scheme: dark)").matches
+                  ? "night"
+                  : "day";
+            r.style.colorScheme =
+              r.dataset.mode === "night" ? "dark" : "light";
+          }
+        }
+      } catch (e) {}
+    </script>
     <link rel="manifest" href="./app.webmanifest" />
     <link rel="apple-touch-icon" href="./192.png" />
     <link rel="icon" href="./192.png" />

@@ -1,5 +1,8 @@
 import "./demo.css";
 import "./glass.css"; // Round 3 glass experiment — remove this line + glass.css to strip it.
+import "./appearance.css"; // Round 4 font/themes — after glass so themes win; independent of it.
+import { themeButtonHTML } from "./appearance.js";
+export { THEMES, applyTheme } from "./appearance.js";
 
 // Round 2: showable demo + landing showcase + themes.
 //
@@ -146,6 +149,7 @@ export function seedDemoDb() {
       reviews: {},
     },
     theme: "trackiee",
+    appearance: { mode: "day", bg: "mountain" },
     demoSeedDay: today,
   };
 }
@@ -161,6 +165,7 @@ export function landingHTML() {
     `<div class="landFeature ${cls}"><div class="landFeatHead"><span aria-hidden="true">${emoji}</span><div><strong>${title}</strong><small>${text}</small></div></div><div class="landVisual" aria-hidden="true">${visual}</div></div>`;
   return `<div class="landing">
   <div class="landHero">
+    ${themeButtonHTML("landAppear")}
     <div class="landCopy">
       <div class="landBrand"><img src="./192.png" alt="" width="46" height="46"><p class="landKicker">Your 2027 planner, with Pip 🐧</p></div>
       <h2>Tick a habit.<br><span class="landGrad">Pip climbs</span><br>the mountain.</h2>
@@ -212,16 +217,5 @@ export function landingHTML() {
 </div>`;
 }
 
-export const THEMES = [
-  { id: "trackiee", name: "Trackiee Blue", swatch: "linear-gradient(135deg,#4cc8ff,#076bef)" },
-  { id: "sunrise", name: "Sunrise", swatch: "linear-gradient(135deg,#ffb020,#ff6b6b)" },
-  { id: "forest", name: "Forest", swatch: "linear-gradient(135deg,#34d399,#047857)" },
-  { id: "lavender", name: "Lavender", swatch: "linear-gradient(135deg,#c4b5fd,#7c3aed)" },
-  { id: "midnight", name: "Midnight", swatch: "linear-gradient(135deg,#334155,#0b1226)" },
-];
-
-export function applyTheme(id) {
-  const theme = THEMES.some((t) => t.id === id) ? id : "trackiee";
-  document.documentElement.dataset.theme = theme;
-  return theme;
-}
+// THEMES + applyTheme now live in appearance.js (round 4) and are
+// re-exported at the top of this file for existing importers.
