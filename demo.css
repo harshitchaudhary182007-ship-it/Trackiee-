@@ -1,0 +1,223 @@
+/* Round 2: landing showcase, demo banner, themes, extra polish.
+   Theme stays Trackiee blue / snow / Pip by default; variants only
+   re-tint accents via CSS variables + targeted overrides. */
+
+/* ---------- Landing / showcase ---------- */
+.gate.panel.landingGate {
+  width: min(100% - 24px, 760px);
+  text-align: left;
+}
+.gate.panel.landingGate > img,
+.gate.panel.landingGate > h1 { display: none; }
+.landing { display: grid; gap: 18px; }
+.landHero {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: clamp(18px, 4vw, 34px) 16px 8px;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 50% -20%, #bfe3ff, transparent 65%),
+    linear-gradient(160deg, #eaf5ff, #ffffff 70%);
+  border: 1px solid #dcecfb;
+  overflow: hidden;
+}
+.landHero img { border-radius: 22%; box-shadow: 0 10px 26px #1478e833; }
+.landKicker {
+  margin: 4px 0 0;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.09em;
+  text-transform: uppercase; color: #076bef;
+}
+.landHero h2 {
+  font-size: clamp(30px, 6.5vw, 46px);
+  line-height: 1.08; letter-spacing: -0.03em; margin: 0; color: #0b2c57;
+}
+.landUsp { margin: 2px 0 0; font-size: clamp(15px, 3vw, 18px); color: #2b5f9e; }
+.landCtas {
+  display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+  align-items: center; margin-top: 12px;
+}
+.landDemoBtn {
+  text-decoration: none; font-weight: 750; font-size: 17px;
+  padding: 14px 26px; border-radius: 999px;
+  background: linear-gradient(120deg, #0a7cff, #076bef);
+  box-shadow: 0 10px 24px #076bef40;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.landDemoBtn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px #076bef4d; }
+.landSignin { font-weight: 700; color: #075abe; padding: 10px 6px; }
+.landNote { color: var(--muted); }
+.landScore {
+  display: flex; align-items: center; gap: 16px;
+  background: #ffffffdf; border: 1px solid #fff; border-radius: 22px;
+  padding: 14px 18px; box-shadow: 0 8px 26px #376caa14;
+}
+.landScore strong { display: block; font-size: 17px; }
+.landScore small { color: var(--muted); }
+.landRing {
+  width: 76px; aspect-ratio: 1; flex: none; border-radius: 50%;
+  display: grid; place-items: center;
+  background: conic-gradient(#046ffe 0%, #4cc8ff 73%, #dceafb 73%);
+}
+.landRing b {
+  width: 58px; aspect-ratio: 1; border-radius: 50%; background: #fff;
+  display: grid; place-content: center; text-align: center;
+  font-size: 22px; line-height: 1; color: #0b2c57;
+}
+.landRing b small { font-size: 10px; font-weight: 700; color: var(--muted); }
+.landGrid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+}
+.landFeature {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: linear-gradient(140deg, #ffffff, #f0f7ff);
+  border: 1px solid #e2eefb; border-radius: 18px; padding: 14px 16px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.landFeature:hover { transform: translateY(-2px); box-shadow: 0 10px 24px #24588e14; }
+.landFeature > span { font-size: 24px; line-height: 1.1; }
+.landFeature strong { display: block; }
+.landFeature small { color: var(--muted); line-height: 1.4; }
+.landHow {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  counter-reset: landstep;
+}
+.landHow li {
+  counter-increment: landstep; text-align: center;
+  background: #eaf3ff; border-radius: 18px; padding: 14px 10px;
+}
+.landHow li::before {
+  content: counter(landstep);
+  display: grid; place-items: center; margin: 0 auto 6px;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--blue); color: #fff; font-weight: 800;
+}
+.landHow strong { display: block; }
+.landHow small { color: var(--muted); }
+.landingPage { width: min(760px, calc(100% - 24px)); margin: 22px auto 40px; }
+@media (max-width: 560px) {
+  .landGrid { grid-template-columns: minmax(0, 1fr); }
+  .landHow { grid-template-columns: minmax(0, 1fr); }
+  .landScore { gap: 12px; }
+}
+
+/* ---------- Demo banner ---------- */
+.demoBanner {
+  position: sticky; top: 0; z-index: 60;
+  display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+  justify-content: center; text-align: center;
+  padding: 9px 14px;
+  background: linear-gradient(90deg, #0b2c57, #076bef);
+  color: #fff; font-size: 14px; font-weight: 600;
+}
+.demoBanner .demoTag {
+  background: #ffb020; color: #5b3a00; font-weight: 850;
+  border-radius: 999px; padding: 2px 10px; letter-spacing: 0.04em;
+}
+.demoBanner button {
+  color: #fff; font-weight: 750; text-decoration: underline;
+  text-underline-offset: 3px; padding: 4px 2px;
+}
+.demoBanner .demoGet {
+  background: #fff; color: #075abe; text-decoration: none;
+  border-radius: 999px; padding: 6px 14px;
+}
+
+/* ---------- Weekly consistency strip ---------- */
+.weekStrip {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.weekStrip .weekFlame { font-size: 17px; font-weight: 800; }
+.weekStrip .weekFlame small { display: block; font-weight: 600; }
+.weekDays { display: flex; gap: 6px; flex: 1; justify-content: space-between; min-width: 0; }
+@media (max-width: 560px) {
+  .weekStrip { gap: 10px; }
+  .weekFlame { width: 100%; }
+  .weekFlame small { display: inline; margin-left: 8px; }
+  .weekDays { width: 100%; }
+}
+.weekDay { display: grid; justify-items: center; gap: 5px; font-size: 11px; color: var(--muted); font-weight: 700; }
+.weekDot {
+  width: clamp(26px, 6vw, 36px); aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center; font-size: 13px;
+  background: #e3eefb; color: #7d97b5; border: 1px solid #d3e4f8;
+}
+.weekDay.on .weekDot { background: linear-gradient(140deg, #4cc8ff, #076bef); color: #fff; border-color: transparent; }
+.weekDay.today .weekDot { outline: 3px solid #ffb020; outline-offset: 1px; }
+.weekDay.frozen .weekDot { background: #e0f2fe; color: #0369a1; }
+
+/* ---------- Theme picker ---------- */
+.themeGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 10px; }
+.themeBtn {
+  display: grid; justify-items: center; gap: 8px;
+  padding: 14px 8px; border-radius: 18px;
+  background: #f4f9ff; border: 2px solid #e2eefb; font-weight: 700; font-size: 13px;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.themeBtn:hover { transform: translateY(-2px); }
+.themeBtn.chosen { border-color: var(--blue); background: #eaf3ff; }
+.themeSwatch { width: 42px; height: 42px; border-radius: 50%; box-shadow: inset 0 0 0 3px #ffffff88, 0 4px 12px #24588e22; }
+
+/* ---------- Theme variants (accents only; Pip/mountain stay) ---------- */
+:root[data-theme="sunrise"] { --blue: #ea580c; --soft: #fff3e6; }
+:root[data-theme="forest"] { --blue: #047857; --soft: #e6f7ef; }
+:root[data-theme="lavender"] { --blue: #7c3aed; --soft: #f1eaff; }
+:root[data-theme="midnight"] { --blue: #2563eb; --soft: #e2e8f0; }
+:root[data-theme="sunrise"] body { background: #fff6ec; }
+:root[data-theme="forest"] body { background: #ecf8f1; }
+:root[data-theme="lavender"] body { background: #f4f0ff; }
+:root[data-theme="midnight"] body { background: #dbe4f3; }
+:root[data-theme="sunrise"] .todayRing { background: conic-gradient(#ea580c 0%, #ffb020 var(--level), #ffe9d2 var(--level)); }
+:root[data-theme="forest"] .todayRing { background: conic-gradient(#047857 0%, #34d399 var(--level), #d3f2e2 var(--level)); }
+:root[data-theme="lavender"] .todayRing { background: conic-gradient(#7c3aed 0%, #c4b5fd var(--level), #e9e2ff var(--level)); }
+:root[data-theme="midnight"] .todayRing { background: conic-gradient(#1e3a8a 0%, #60a5fa var(--level), #cbd5e1 var(--level)); }
+:root[data-theme="sunrise"] .dayScoreLabel,
+:root[data-theme="sunrise"] .plYearHead small { color: #ea580c; }
+:root[data-theme="forest"] .dayScoreLabel,
+:root[data-theme="forest"] .plYearHead small { color: #047857; }
+:root[data-theme="lavender"] .dayScoreLabel,
+:root[data-theme="lavender"] .plYearHead small { color: #7c3aed; }
+:root[data-theme="sunrise"] .plSlot.plDone { background: linear-gradient(125deg, #ff8a3d, #ea580c); }
+:root[data-theme="forest"] .plSlot.plDone { background: linear-gradient(125deg, #10b981, #047857); }
+:root[data-theme="lavender"] .plSlot.plDone { background: linear-gradient(125deg, #a78bfa, #7c3aed); }
+:root[data-theme="midnight"] .plSlot.plDone { background: linear-gradient(125deg, #334155, #0b1226); }
+:root[data-theme="sunrise"] .weekDay.on .weekDot { background: linear-gradient(140deg, #ffb020, #ea580c); }
+:root[data-theme="forest"] .weekDay.on .weekDot { background: linear-gradient(140deg, #34d399, #047857); }
+:root[data-theme="lavender"] .weekDay.on .weekDot { background: linear-gradient(140deg, #c4b5fd, #7c3aed); }
+:root[data-theme="midnight"] .weekDay.on .weekDot { background: linear-gradient(140deg, #475569, #0b1226); }
+
+/* ---------- Round-2 polish + round-1 nits ---------- */
+/* Hero counts must never break mid-word on narrow screens. */
+.countLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.countLinks button, .countLinks span { white-space: nowrap; overflow-wrap: normal; }
+.climbReadout { min-width: 0; }
+.climbReadout > div { min-width: 0; }
+/* Entrance: keep panels readable while animating (no washed-out look). */
+.plPanel { animation-duration: 0.22s; }
+@keyframes plRiseSoft {
+  from { opacity: 0.55; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.plPanel { animation-name: plRiseSoft; }
+/* Glassier, more reel-like cards across pages. */
+.panel { border-radius: 28px; }
+.habit, .goalCard, .tile { border-radius: 22px; }
+.chip { backdrop-filter: blur(10px); }
+.tile { transition: transform 0.16s ease, box-shadow 0.16s ease; }
+.tile:hover { transform: translateY(-2px); box-shadow: 0 12px 26px #24588e16; }
+.habit.done .circle, .row .circle.checked { animation: plPop 0.32s ease-out; }
+body.still .landDemoBtn, body.still .landFeature, body.still .tile,
+body.still .themeBtn, body.still .habit.done .circle { animation: none; transition: none; }
+body.still .landDemoBtn:hover, body.still .landFeature:hover,
+body.still .tile:hover, body.still .themeBtn:hover { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .landDemoBtn, .landFeature, .tile, .themeBtn, .habit.done .circle {
+    animation: none; transition: none;
+  }
+  .landDemoBtn:hover, .landFeature:hover, .tile:hover, .themeBtn:hover {
+    transform: none;
+  }
+}

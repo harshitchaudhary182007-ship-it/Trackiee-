@@ -22,6 +22,14 @@ import {
   plannerSubmit,
   plannerInput,
 } from "./planner.js";
+import {
+  DEMO_KEY,
+  isDemoURL,
+  seedDemoDb,
+  landingHTML,
+  THEMES,
+  applyTheme,
+} from "./demo.js";
 import { vessel } from "./vessel.js";
 import { sticker, picker, pop, burst } from "./feedback.js";
 import {
@@ -159,12 +167,22 @@ const init = {
   photos: [],
   planner: { top3: {}, rough: {}, freeze: [], carried: {}, reviews: {} },
 };
-const cloud = window.trackieeCloud;
-const storage = cloud?.sync.storage ?? "trackiee-v1";
+// Demo mode (?demo=1): fully isolated. Separate storage key, fresh seed
+// each day, no cloud object (so no sync / member / purchase access), and
+// a stub leaderboard so demo ticks never touch a real rank identity.
+const demo = isDemoURL() || window.trackieeDemo === true;
+const cloud = demo ? undefined : window.trackieeCloud;
+const storage = demo ? DEMO_KEY : (cloud?.sync.storage ?? "trackiee-v1");
 let db = init;
 try {
   db = JSON.parse(localStorage.getItem(storage)) || init;
 } catch {}
+if (demo && db.demoSeedDay !== now()) {
+  db = seedDemoDb();
+  try {
+    localStorage.setItem(storage, JSON.stringify(db));
+  } catch {}
+}
 ensurePlanner(db);
 if (db.goals.some((g) => !g.history)) {
   for (const g of db.goals) if (!g.history) logGoal(g);
@@ -172,7 +190,21 @@ if (db.goals.some((g) => !g.history)) {
     localStorage.setItem(storage, JSON.stringify(db));
   } catch {}
 }
-const ranks = ranking({ btn, panel, i, today: now, storage, initial: init });
+const ranks = demo
+  ? {
+      changed() {},
+      sync() {},
+      action: () => false,
+      view: () =>
+        panel(
+          i("Award") + "Global leaderboard",
+          "<p>The leaderboard is for Trackiee members. In the demo you can climb freely — nothing here is saved or shared.</p>" +
+            btn("demoget", "Get Trackiee", "primary"),
+          "",
+          "rankPanel",
+        ),
+    }
+  : ranking({ btn, panel, i, today: now, storage, initial: init });
 let timer;
 function toast(message) {
   const el = $("output");
@@ -418,7 +450,12 @@ function render(step = false) {
       : fmt(day, { weekday: "long" }) + "'s plan";
   const word = db.words[year()] || "Growth";
   const dateLine = `${btn("nav1", i("CalendarDays", 17) + fmt(day, { weekday: "long", month: "long", day: "numeric", year: "numeric" }), "date")}${day !== today ? btn("now", "Today", "chip") : ""}`;
-  app.innerHTML = `<header><div class="wrap bar">${btn("nav0", '<img src="./192.png" alt="">Trackiee', "brand")}
+  applyTheme(db.theme);
+  document.body.classList.toggle("demoMode", demo);
+  const demoBanner = demo
+    ? `<div class="demoBanner"><span class="demoTag">DEMO</span><span>You're exploring Trackiee — tap around, tick things. Nothing is saved to an account.</span>${btn("demoget", "Get Trackiee", "demoGet")}${btn("demoexit", "Exit demo")}</div>`
+    : "";
+  app.innerHTML = `${demoBanner}<header><div class="wrap bar">${btn("nav0", '<img src="./192.png" alt="">Trackiee', "brand")}
 <nav>${menus
     .slice(0, 5)
     .map((m, n) =>
@@ -501,6 +538,26 @@ function plannerCtx() {
     },
   };
 }
+function weekStrip() {
+  const days = Array.from({ length: 7 }, (_, n) => shift(today, n - 6));
+  const cells = days
+    .map((k) => {
+      const done = db.days[k]?.done?.length || 0;
+      const frozen = isFrozen(db, k) && !done;
+      const cls =
+        "weekDay" +
+        (done ? " on" : "") +
+        (frozen ? " frozen" : "") +
+        (k === today ? " today" : "");
+      const mark = done ? "✓" : frozen ? "❄" : "·";
+      return `<div class="${cls}"><span class="weekDot" aria-hidden="true">${mark}</span><span>${fmt(k, { weekday: "narrow" })}</span></div>`;
+    })
+    .join("");
+  const active = days.filter((k) => db.days[k]?.done?.length).length;
+  return `<section class="panel weekStrip" aria-label="Last 7 days consistency">
+    <div class="weekFlame">🔥 ${streak()} day streak<small>${active} of last 7 days active</small></div>
+    <div class="weekDays">${cells}</div></section>`;
+}
 function dashboard() {
   const r = record(),
     { habits: habitsForDay, habitsDone: count, tasksDone } = dailyProgress(),
@@ -539,7 +596,7 @@ function dashboard() {
     `<div class="faces">${moods.map((m, j) => btn("mood" + j, face(j) + m, r.mood === j ? "selected" : "")).join("")}</div>`,
   );
   const planner = plannerSections(plannerCtx());
-  return `${planner.topRow}<div class="dayGrid">${habits.replace("Daily habits</h2>", "Daily habits</h2>" + progress)}<div class="planStack">${tasks}${day === today ? clockCard() : ""}</div></div>
+  return `${weekStrip()}${planner.topRow}<div class="dayGrid">${habits.replace("Daily habits</h2>", "Daily habits</h2>" + progress)}<div class="planStack">${tasks}${day === today ? clockCard() : ""}</div></div>
      ${locked() ? "" : planner.dump}
      <div class="columns"><div>${water()}</div><div>${mood}${panel(i("NotebookPen") + "Journal", '<textarea id="journal" aria-label="Journal" placeholder="What’s on your mind?">' + esc(r.journal) + "</textarea>")}</div></div>${reviewSection(plannerCtx())}${summary()}${shelf()}`;
 }
@@ -915,6 +972,15 @@ function more() {
         i("ChevronRight"),
       "tile",
     ) +
+    btn(
+      demo ? "demoexit" : "demostart",
+      sticker(0) +
+        (demo
+          ? "<span><strong>Exit demo</strong><small>Back to sign in / your planner</small></span>"
+          : "<span><strong>Show the demo</strong><small>Open the no-login demo to show a friend</small></span>") +
+        i("ChevronRight"),
+      "tile",
+    ) +
     "</div>" +
     shelf()
   );
@@ -1081,7 +1147,7 @@ ${panel("Reflection", `<form id="reset">${["What went well?", "What would you ch
 function settings() {
   return `<div class="columns"><div>${panel("Your profile", `<form id="settings"><div class="identity">${sticker(db.avatar ?? 0)}<strong>${esc(db.name || "Your name")}</strong></div>${field("name", "First name", db.name, "text", 'maxlength="25"')}${field("word", "Word for " + year(), db.words[year()] || "Growth")}<button class="primary">Save profile</button></form>`)}
 ${cloud ? panel("Account", '<p id="syncStatus">' + cloud.sync.status + "</p>" + btn("logout", "Sign out", "link")) : ""}
-${preferences()}</div><div>${panel("Profile character", picker(db.avatar ?? 0).replace("Choose a buddy", "Choose an avatar for the top bar"), "", "avatars")}
+${preferences()}${themePicker()}</div><div>${panel("Profile character", picker(db.avatar ?? 0).replace("Choose a buddy", "Choose an avatar for the top bar"), "", "avatars")}
 ${panel("Sound previews", '<div class="samples">' + ["Bubble", "Sparkle", "Chime", "Pop"].map((t, j) => btn("sample" + j, sticker([1, 4, 6, 8][j]) + t)).join("") + "</div>" + (cloud ? "<p>Sign out on shared devices. Wait for sync before clearing site data.</p>" : "<p>Entries stay in this browser on this device. Clearing site data will erase them.</p>"))}</div></div>`;
 }
 
@@ -1164,6 +1230,20 @@ ${a === "goals" ? '<details class="goalArt"><summary>Goal character</summary>' +
     else arr.push(obj);
     finish();
   };
+}
+function themePicker() {
+  const current = THEMES.some((t) => t.id === db.theme) ? db.theme : "trackiee";
+  return panel(
+    "Theme",
+    `<div class="themeGrid">${THEMES.map((t, n) =>
+      btn(
+        "theme" + n,
+        `<span class="themeSwatch" style="background:${t.swatch}"></span>${t.name}${t.id === current ? " ✓" : ""}`,
+        "themeBtn" + (t.id === current ? " chosen" : ""),
+        "Use " + t.name + " theme",
+      ),
+    ).join("")}</div><small>Accents change; Pip and the mountain stay.</small>`,
+  );
 }
 function preferences() {
   return panel(
@@ -1457,6 +1537,24 @@ document.addEventListener("click", (e) => {
     j = s ? +s : -1,
     r = record();
 
+  if (a === "demoexit" || a === "demoget") {
+    // Back to the normal URL: sign-in gate when deployed, the real
+    // planner locally. Demo data stays under its own key, untouched.
+    location.href = location.pathname;
+    return;
+  }
+  if (a === "demostart") {
+    location.href = location.pathname + "?demo=1";
+    return;
+  }
+  if (a === "theme") {
+    db.theme = THEMES[j]?.id || "trackiee";
+    applyTheme(db.theme);
+    save();
+    render();
+    toast("Theme: " + (THEMES[j]?.name || "Trackiee Blue"));
+    return;
+  }
   if (a === "logout" && cloud) return cloud.logout();
   if (ranks.action(a)) return;
   if (page === 3 && yearAction(a, j, s)) {
@@ -1760,7 +1858,16 @@ ranks.changed();
 setInterval(rollover, 500);
 document.addEventListener("visibilitychange", rollover);
 
-render();
+if (
+  !demo &&
+  new URLSearchParams(location.search).get("landing") === "1"
+) {
+  // Shareable showcase page (local / standalone builds). Deployed builds
+  // show the same landing above the sign-in form via cf-app.js.
+  app.innerHTML = `<main class="landingPage">${landingHTML()}</main>`;
+} else {
+  render();
+}
 updateTime();
 setInterval(updateTime, 500);
 if (

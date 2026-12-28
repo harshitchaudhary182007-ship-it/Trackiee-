@@ -12,6 +12,7 @@ import {
 } from "firebase/auth";
 import config from "./auth-config.json";
 import { planner } from "./d1-sync.js";
+import { isDemoURL, landingHTML } from "./demo.js";
 import "./cloud.css";
 const root = document.querySelector("#app");
 const splash = root.querySelector(".splash");
@@ -63,8 +64,9 @@ async function start() {
   function login(create = false) {
     screen(
       create ? "Create your account" : "Welcome to Trackiee",
-      `<form><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" required minlength="8" autocomplete="${create ? "new" : "current-password"}"></label><button class="primary">${create ? "Create account" : "Sign in"}</button></form><button class="primary" id="google">Continue with Google</button><button class="link" id="switch">${create ? "Already registered? Sign in" : "Create account"}</button>${create ? "" : '<button class="link" id="reset">Forgot password?</button>'}<small>One purchase code unlocks one account. Sign in with the same account on every device.</small>`,
+      `${create ? "" : landingHTML()}<form id="signin"><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" required minlength="8" autocomplete="${create ? "new" : "current-password"}"></label><button class="primary">${create ? "Create account" : "Sign in"}</button></form><button class="primary" id="google">Continue with Google</button><button class="link" id="switch">${create ? "Already registered? Sign in" : "Create account"}</button>${create ? "" : '<button class="link" id="reset">Forgot password?</button>'}<small>One purchase code unlocks one account. Sign in with the same account on every device.</small>`,
     );
+    if (!create) root.querySelector(".gate")?.classList.add("landingGate");
     const form = root.querySelector("form");
     root.querySelector("#switch").onclick = () => {
       const email = form.elements.email.value;
@@ -236,5 +238,14 @@ function failed(e) {
   );
   root.querySelector("button").onclick = () => location.reload();
 }
-start().catch(failed);
+if (isDemoURL()) {
+  // No-login demo: main.js runs with isolated demo storage only. Auth,
+  // cloud sync, member state and purchase activation are never touched.
+  window.trackieeDemo = true;
+  import("./main.js")
+    .then(revealPlanner)
+    .catch(failed);
+} else {
+  start().catch(failed);
+}
 
