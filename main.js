@@ -10,6 +10,18 @@ import {
   wave,
 } from "./climb.js";
 import { yearView, yearAction } from "./year.js";
+import {
+  ensurePlanner,
+  isRough,
+  isFrozen,
+  roughTarget,
+  plannerSections,
+  reviewSection,
+  yearWeeks,
+  plannerAction,
+  plannerSubmit,
+  plannerInput,
+} from "./planner.js";
 import { vessel } from "./vessel.js";
 import { sticker, picker, pop, burst } from "./feedback.js";
 import {
@@ -145,6 +157,7 @@ const init = {
   content: [],
   months: {},
   photos: [],
+  planner: { top3: {}, rough: {}, freeze: [], carried: {}, reviews: {} },
 };
 const cloud = window.trackieeCloud;
 const storage = cloud?.sync.storage ?? "trackiee-v1";
@@ -152,6 +165,7 @@ let db = init;
 try {
   db = JSON.parse(localStorage.getItem(storage)) || init;
 } catch {}
+ensurePlanner(db);
 if (db.goals.some((g) => !g.history)) {
   for (const g of db.goals) if (!g.history) logGoal(g);
   try {
@@ -191,9 +205,10 @@ const locked = () => day < now();
 const emptyDay = () => ({ tasks: [], done: [], water: 0 });
 const record = () =>
   locked() ? db.days[day] || emptyDay() : (db.days[day] ??= emptyDay());
-const dailyAction = /^(tick|edit$|habit|task|water|sip|mood|sleep|steps|work)/;
+const dailyAction =
+  /^(tick|edit$|habit|task|water|sip|mood|sleep|steps|work|pl(pin|unpin|topcheck|rough|forgive|carry|nextadd))/;
 const dailyFields =
-  "#quick input,#quick button,#journal,[form=health],#health input,#health textarea,#health button";
+  "#quick input,#quick button,#journal,[form=health],#health input,#health textarea,#health button,#top3add input,#top3add button,#braindump textarea,#braindump button,#review textarea,#review input,#review button";
 function rollover() {
   const current = now();
   if (current === today) return false;
@@ -259,8 +274,10 @@ function streak(id) {
   const hit = () =>
     id === undefined ? db.days[k]?.done.length : db.days[k]?.done.includes(id);
   if (!hit() && k === today) k = shift(k, -1);
-  while (hit()) {
-    n++;
+  // Frozen (Rough Day / forgiven) dates bridge the streak without adding
+  // to it: Pip waits, streak stays.
+  while (hit() || isFrozen(db, k)) {
+    if (hit()) n++;
     k = shift(k, -1);
   }
   return n;
@@ -274,6 +291,8 @@ function dailyProgress() {
   const tasks = r.tasks.length;
   const total = habits.length + tasks,
     done = habitsDone + tasksDone;
+  const rough = isRough(db, day);
+  const target = rough && total ? roughTarget(total) : total;
   return {
     habits,
     habitsDone,
@@ -281,13 +300,16 @@ function dailyProgress() {
     tasksDone,
     total,
     done,
-    level: total ? done / total : 0,
+    rough,
+    target,
+    level: total ? Math.min(1, done / target) : 0,
   };
 }
 function todayHeader(heading, word, dateLine) {
-  const { habits, habitsDone, tasks, tasksDone, total, done, level } =
+  const { habits, habitsDone, tasks, tasksDone, total, done, level, rough, target } =
       dailyProgress(),
-    pct = percent(level);
+    pct = percent(level),
+    summit = total > 0 && level === 1;
   const shortcuts = [
     btn(
       "nav3",
@@ -315,13 +337,15 @@ function todayHeader(heading, word, dateLine) {
  <div class="line">${dateLine}</div>
  <h1>${heading}</h1>
  <div class="homeChips">${shortcuts}</div>
- <div class="climbReadout ${level === 1 ? "dailySummit" : ""}" aria-label="Daily progress">
- <div class="todayRing" style="--level:${level * 100}%" aria-live="polite" aria-label="${done} of ${total} daily steps complete"><b>${pct}%</b></div>
- <div><strong>${level === 1 ? "Summit reached!" : "Pip’s daily climb"}</strong><div class="countLinks">
+ <div class="climbReadout ${summit ? "dailySummit sunrise" : ""}" aria-label="Day Score">
+ <div class="todayRing" style="--level:${level * 100}%" aria-live="polite" aria-label="Day Score ${pct} out of 100, ${done} of ${total} daily steps complete"><b><span>${pct}</span><small>/100</small></b></div>
+ <div><span class="dayScoreLabel">Day Score</span><strong>${summit ? "☀ Sunrise summit!" : rough ? "Rough Day climb 🌧" : "Pip’s daily climb"}</strong><div class="countLinks">
  ${!habits.length && !locked() ? btn("habit", i("Plus", 14) + "Add habit", "instantTask") : btn("findhabits", habitsDone + "/" + habits.length + " habits", "", "Jump to habits")}<span>·</span>
  ${!tasks && !locked() ? btn("task", i("Plus", 14) + "Add task", "instantTask") : btn("findtasks", tasksDone + "/" + tasks + " tasks", "", "Jump to tasks")}
+ ${rough && total ? `<span>· ${target} steps = summit today</span>` : ""}
  </div></div>
  ${btn("preview", i("Play", 16) + "<span>Preview climb</span>", "playClimb", "Preview daily climb")}
+ ${btn("plshare", "📸", "playClimb plShareBtn", "Share progress card")}
  </div>
  </div></div>
  <div class="panorama">${climbScene(true)}</div>
@@ -437,6 +461,46 @@ function render(step = false) {
 function panel(title, body, action = "", cls = "") {
   return `<section class="panel ${cls}"><div class="head"><h2>${title}</h2>${action}</div>${body}</section>`;
 }
+function plannerCtx() {
+  return {
+    db,
+    day,
+    today,
+    record,
+    esc,
+    btn,
+    i,
+    sticker,
+    shift,
+    date,
+    key,
+    fmt,
+    locked,
+    streak,
+    dailyProgress,
+    save,
+    toast,
+    render: (step) => render(step),
+    openDay: (k) => {
+      day = k;
+      page = 0;
+      filter = 0;
+      editing = false;
+      window.scrollTo(0, 0);
+      render();
+    },
+    goReview: () => {
+      page = 0;
+      day = today;
+      render();
+      document
+        .querySelector("#sundayReview")
+        ?.scrollIntoView({ block: "center" });
+      const details = document.querySelector("#sundayReview details");
+      if (details) details.open = true;
+    },
+  };
+}
 function dashboard() {
   const r = record(),
     { habits: habitsForDay, habitsDone: count, tasksDone } = dailyProgress(),
@@ -448,7 +512,7 @@ function dashboard() {
       if ((filter === 1 && done) || (filter === 2 && !done)) return "";
       return btn(
         (editing ? "habit" : "tick") + j,
-        `${sticker(h.art)}<span class="circle">${editing ? i("Pencil", 16) : done ? i("Check", 18) : ""}</span><strong>${esc(h.name)}</strong><small>${i("Flame", 15)}${streak(h.id)} day streak</small>`,
+        `${sticker(h.art)}<span class="circle">${editing ? i("Pencil", 16) : done ? i("Check", 18) : ""}</span><strong>${esc(h.name)}</strong><small>${i("Flame", 15)}${streak(h.id)} day streak${isRough(db, day) && !done ? " · 2-min version counts" : ""}</small>`,
         "habit " + (done ? "done" : ""),
         (editing ? "Edit " : done ? "Undo " : "Complete ") + h.name,
       );
@@ -474,8 +538,10 @@ function dashboard() {
     i("Smile", 22) + "How are you feeling?",
     `<div class="faces">${moods.map((m, j) => btn("mood" + j, face(j) + m, r.mood === j ? "selected" : "")).join("")}</div>`,
   );
-  return `<div class="dayGrid">${habits.replace("Daily habits</h2>", "Daily habits</h2>" + progress)}<div class="planStack">${tasks}${day === today ? clockCard() : ""}</div></div>
-     <div class="columns"><div>${water()}</div><div>${mood}${panel(i("NotebookPen") + "Journal", '<textarea id="journal" aria-label="Journal" placeholder="What’s on your mind?">' + esc(r.journal) + "</textarea>")}</div></div>${summary()}${shelf()}`;
+  const planner = plannerSections(plannerCtx());
+  return `${planner.topRow}<div class="dayGrid">${habits.replace("Daily habits</h2>", "Daily habits</h2>" + progress)}<div class="planStack">${tasks}${day === today ? clockCard() : ""}</div></div>
+     ${locked() ? "" : planner.dump}
+     <div class="columns"><div>${water()}</div><div>${mood}${panel(i("NotebookPen") + "Journal", '<textarea id="journal" aria-label="Journal" placeholder="What’s on your mind?">' + esc(r.journal) + "</textarea>")}</div></div>${reviewSection(plannerCtx())}${summary()}${shelf()}`;
 }
 function face(n) {
   const eyes = [
@@ -784,7 +850,9 @@ function selectGoalAction(a, j) {
   return true;
 }
 function dots() {
-  return yearView({
+  return (
+    yearWeeks(plannerCtx()) +
+    yearView({
     db,
     day,
     today,
@@ -801,7 +869,8 @@ function dots() {
     moods,
     shades,
     esc,
-  });
+    })
+  );
 }
 
 function more() {
@@ -832,6 +901,20 @@ function more() {
         ),
       )
       .join("") +
+    btn(
+      "plreview",
+      sticker(7) +
+        "<span><strong>Sunday review</strong><small>5 questions, plan next week</small></span>" +
+        i("ChevronRight"),
+      "tile",
+    ) +
+    btn(
+      "plshare",
+      sticker(4) +
+        "<span><strong>Share progress card</strong><small>Day Score card for Stories</small></span>" +
+        i("ChevronRight"),
+      "tile",
+    ) +
     "</div>" +
     shelf()
   );
@@ -1318,9 +1401,13 @@ document.addEventListener(
     }
     const complete =
       (act.startsWith("tick") && !button.classList.contains("done")) ||
-      (act.startsWith("taskcheck") && !button.classList.contains("checked"));
+      ((act.startsWith("taskcheck") || act.startsWith("pltopcheck")) &&
+        !button.classList.contains("checked"));
     const win =
-      complete && !page && dailyProgress().done + 1 === dailyProgress().total;
+      complete &&
+      !page &&
+      dailyProgress().done + 1 >= dailyProgress().target &&
+      dailyProgress().level < 1;
     const type = win
       ? "finish"
       : complete
@@ -1378,6 +1465,7 @@ document.addEventListener("click", (e) => {
   }
   if (page === 2 && selectGoalAction(a, j)) return;
   if (!page && dailyInteraction(a)) return;
+  if (plannerAction(a, j, s, plannerCtx())) return;
   if (a === "sample") {
     if (db.sound === false) return toast("Enable click sounds to preview");
     pop(["water", "finish", "start", "mood"][j]);
@@ -1568,6 +1656,7 @@ document.addEventListener("click", (e) => {
     document.querySelectorAll(".fund .vessel")[j]?.classList.add("depositing");
 });
 app.oninput = (e) => {
+  if (plannerInput(e, plannerCtx())) return;
   const form = e.target.form;
   if (form?.id === "health" && form.checkValidity()) {
     Object.assign(record(), Object.fromEntries(new FormData(form)));
@@ -1593,6 +1682,7 @@ app.oninput = (e) => {
 };
 app.onsubmit = (e) => {
   e.preventDefault();
+  if (plannerSubmit(e.target, plannerCtx())) return;
   const f = e.target,
     v = Object.fromEntries(new FormData(f));
   if (f.id === "quick") {
