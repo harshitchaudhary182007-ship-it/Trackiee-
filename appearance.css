@@ -419,3 +419,141 @@ body::before { display: none; }
 .tile, .goalCard, .themeBtn {
   background: linear-gradient(140deg, #ffffffdb, #e8f2ffbf);
 }
+
+/* ============================================================
+   ROUND 11 — night mode fix.
+   Root causes of "too abnormal" night:
+   1. Page/cards were near-identical flat navy — no depth, glass
+      invisible, everything melted into one dark slab.
+   2. Several surfaces kept hardcoded light backgrounds (Goals
+      summit card, Year category/summary cards, Print button,
+      Edit/step buttons) — white slabs with invisible pale text.
+   3. Accent-ink numbers (goal amounts, %) stayed dark blue on
+      dark cards; progress tracks stayed glaring white.
+   4. Hero artwork was crushed (brightness .74 + .42 dim overlay
+      in scene.js KEYS — lightened there too).
+   Fix: lifted moonlit page ambience with accent glows for the
+   glass to refract, brighter ink/muted, every light slab and
+   dark-on-dark number corrected below. Boosted specificity
+   (:root[data-mode] body .x) so per-page CSS loaded later
+   (bento/calendar/year/planner) cannot re-break night.
+   ============================================================ */
+:root[data-mode="night"] {
+  --ink: #f2f7ff;
+  --muted: #b7c9e4;
+  --soft: #243e63;
+  --surface: #1c3357;
+  --edge: #ffffff2b;
+  --page: #0c1c34;
+  --page-top: #0c1c34;
+}
+:root[data-mode="night"][data-bg="mountain"] body::after,
+:root[data-mode="night"][data-bg="minimal"] body::after {
+  background:
+    radial-gradient(ellipse 58% 44% at 10% -6%, color-mix(in srgb, var(--accent) 46%, transparent), transparent 68%),
+    radial-gradient(ellipse 50% 40% at 96% 6%, #6366f14d, transparent 68%),
+    radial-gradient(ellipse 54% 42% at 88% 98%, color-mix(in srgb, var(--accent2) 30%, transparent), transparent 70%),
+    radial-gradient(ellipse 44% 36% at 2% 90%, #0ea5e93d, transparent 70%),
+    linear-gradient(180deg, #0e213d, #0c1c34 52%, #0a1830);
+}
+:root[data-mode="night"][data-bg="aurora"] { --page-top: #0a1a2e; }
+:root[data-mode="night"][data-bg="sunset"] { --page-top: #201636; }
+:root[data-mode="night"][data-bg="snow"] { --page-top: #10263f; }
+
+/* Text that stayed dark-on-dark or pale-on-white */
+:root[data-mode="night"] body .climbSummary h1 { color: #f2f7ff; }
+:root[data-mode="night"] body .climbSummary strong { color: #dbeafe; }
+:root[data-mode="night"] body .climbSummary p { color: var(--muted); }
+:root[data-mode="night"] body .summaryLabel { color: var(--accent2); }
+:root[data-mode="night"] body .goalNumbers { color: var(--muted); }
+:root[data-mode="night"] body .goalNumbers strong { color: #f2f7ff; }
+:root[data-mode="night"] body .goalNumbers b { color: var(--accent2); }
+:root[data-mode="night"] body .goalTop small,
+:root[data-mode="night"] body .starterGoal small { color: var(--muted); }
+:root[data-mode="night"] body .trackMeter,
+:root[data-mode="night"] body .bBar,
+:root[data-mode="night"] body .pipeline,
+:root[data-mode="night"] body .bar { background: #ffffff24; }
+:root[data-mode="night"] body .yr-category strong,
+:root[data-mode="night"] body .yr-insight strong { color: var(--ink); }
+:root[data-mode="night"] body .yr-category small,
+:root[data-mode="night"] body .yr-snapshot,
+:root[data-mode="night"] body .yr-hint { color: var(--muted); }
+:root[data-mode="night"] body .yr-category b { border-color: #ffffff40; color: var(--muted); }
+:root[data-mode="night"] body .yr-day { color: var(--ink); }
+:root[data-mode="night"] body .yr-day:hover { background: #ffffff1a; }
+:root[data-mode="night"] body .yr-monthname { color: var(--muted); }
+:root[data-mode="night"] body .yr-dot { background: #ffffff2b; }
+:root[data-mode="night"] body .plWeeks i { background: #ffffff26; }
+:root[data-mode="night"] body .stats small,
+:root[data-mode="night"] body .badges small { color: var(--muted); }
+:root[data-mode="night"] body .menu small,
+:root[data-mode="night"] body .tile small,
+:root[data-mode="night"] body .goalCard small { color: var(--muted); }
+
+/* Buttons/chips that stayed white slabs */
+:root[data-mode="night"] body .edit,
+:root[data-mode="night"] body .round:not(.blue),
+:root[data-mode="night"] body .quiet,
+:root[data-mode="night"] body .watch,
+:root[data-mode="night"] body .calTodayBtn,
+:root[data-mode="night"] body .calNav button,
+:root[data-mode="night"] body .print,
+:root[data-mode="night"] body .bStep,
+:root[data-mode="night"] body .goalControls .round,
+:root[data-mode="night"] body .yr-heading .round {
+  background: #ffffff1c;
+  border: 1px solid #ffffff33;
+  color: var(--ink);
+}
+:root[data-mode="night"] body .edit:hover,
+:root[data-mode="night"] body .watch:hover,
+:root[data-mode="night"] body .quiet:hover { background: #ffffff2b; }
+:root[data-mode="night"] body .finish { color: var(--accent2); }
+:root[data-mode="night"] body .calChipTask {
+  background: color-mix(in srgb, var(--accent2) 34%, #1c3357); color: #eaf2ff;
+}
+:root[data-mode="night"] body .calChipContent {
+  background: color-mix(in srgb, #f59e0b 36%, #1c3357); color: #fff7e6;
+}
+:root[data-mode="night"] body .calCell.other { opacity: 0.5; }
+:root[data-mode="night"] body .calWeekday,
+:root[data-mode="night"] body .calLegend { color: var(--muted); }
+:root[data-mode="night"] body .heroPill { background: #1b3358cc; color: #dbeafe; }
+:root[data-mode="night"] body .heroPill.level { color: #fff; }
+:root[data-mode="night"] body .bChips span,
+:root[data-mode="night"] body .bChips button { color: var(--ink); }
+:root[data-mode="night"] body .bChips button.bChipOn { color: #fff; }
+:root[data-mode="night"] body .bMealList li { color: var(--ink); }
+:root[data-mode="night"] body .bRoom strong { color: var(--ink); }
+:root[data-mode="night"] body .bRoom small { color: var(--muted); }
+:root[data-mode="night"] body .habit { color: var(--ink); }
+:root[data-mode="night"] body .habit small { color: var(--muted); }
+:root[data-mode="night"] body .habit.done small { color: #e0f2fe; }
+:root[data-mode="night"] body .plSlot { color: var(--ink); }
+:root[data-mode="night"] body .plSlot.plEmpty { color: var(--muted); border-color: #ffffff33; }
+:root[data-mode="night"] body .plNum { background: #ffffff26; color: var(--ink); }
+:root[data-mode="night"] body .plDone .plNum { background: #ffb020; color: #5b3a00; }
+:root[data-mode="night"] body .todayRing b,
+:root[data-mode="night"] body .landRing b { background: #1c3357; }
+:root[data-mode="night"] body .focus { color: var(--ink); }
+:root[data-mode="night"] body dialog { color: var(--ink); }
+:root[data-mode="night"] body dialog label { color: var(--muted); }
+:root[data-mode="night"] body .gate small { color: var(--muted); }
+:root[data-mode="night"] body .link { color: var(--accent2); }
+
+/* Round 11b: Year-in-weeks boxes + journey track at night. */
+:root[data-mode="night"] body .plWeeks i { background: #ffffff1f; }
+:root[data-mode="night"] body .plWeekOn1 { background: #2c5f9e; }
+:root[data-mode="night"] body .plWeekOn2 { background: #2f7fd6; }
+:root[data-mode="night"] body .plWeekOn3 { background: #2f8cff; }
+:root[data-mode="night"] body .plWeekOn4 { background: #7cc4ff; }
+:root[data-mode="night"] body .yr-track { background: #ffffff24; }
+:root[data-mode="night"] body .yr-journey-top { color: var(--muted); }
+:root[data-mode="night"] body .yr-journey-top strong { color: var(--accent2); }
+:root[data-mode="night"] body .yr-insight small { color: var(--muted); }
+:root[data-mode="night"] body .plWeek { background: #ffffff1c; border-color: #ffffff26; }
+:root[data-mode="night"] body .plWeekOn1 { background: #2c5f9e; }
+:root[data-mode="night"] body .plWeekOn2 { background: #2f7fd6; }
+:root[data-mode="night"] body .plWeekOn3 { background: #2f8cff; }
+:root[data-mode="night"] body .plWeekOn4 { background: #7cc4ff; }
