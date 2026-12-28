@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "package_name": "app.trackiee.climb",
+      "namespace": "android_app",
+      "sha256_cert_fingerprints": [
+        "BC:4F:AE:0F:09:6C:54:36:44:06:33:04:A1:BC:34:92:13:A3:AF:2F:A7:F1:E7:10:CE:C5:17:48:09:BE:DB:0B"
+      ]
+    }
+  }
+]

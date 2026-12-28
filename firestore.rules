@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+  function member() { return request.auth != null && exists(/databases/$(database)/documents/members/$(request.auth.uid)); }
+  match /codes/{code} {
+   allow update: if request.auth != null && resource.data.uid == null
+     && request.resource.data == {'uid': request.auth.uid}
+     && getAfter(/databases/$(database)/documents/members/$(request.auth.uid)).data.code == code;
+  }
+  match /members/{uid} {
+   allow get: if owner(uid);
+   allow create: if owner(uid) && request.resource.data.keys().hasOnly(['code'])
+     && request.resource.data.code.matches('[A-F0-9]{32}')
+     && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.uid == uid;
+  }
+  match /profiles/{uid} {
+   allow get: if owner(uid) && member();
+   allow create, update: if owner(uid) && member()
+      && request.resource.data.keys().hasOnly(['version','body','parts'])
+      && request.resource.data.version == (resource == null ? 1 : resource.data.version + 1)
+      && request.resource.data.parts is int && request.resource.data.parts >= 0 && request.resource.data.parts <= 12
+      && request.resource.data.body is string && request.resource.data.body.size() <= 800000;
+   match /parts/{part} {
+    allow get, delete: if owner(uid) && member();
+    allow create, update: if owner(uid) && member() && part.matches('([0-9]|1[01])')
+      && request.resource.data.keys().hasOnly(['body']) && request.resource.data.body is string
+      && request.resource.data.body.size() <= 800000;
+   }
+  }
+  match /scores/{uid} {
+   function valid() {
+    let s = request.resource.data;
+    return s.keys().hasOnly(['score','today','day']) && s.today is int && s.today >= 0 && s.today <= 100
+      && s.score is int && s.day is int && s.day == int(request.time.toMillis() / 86400000);
+   }
+   allow read: if member();
+   allow create: if owner(uid) && member() && valid() && request.resource.data.score == request.resource.data.today;
+   allow update: if owner(uid) && member() && valid() && request.resource.data.day >= resource.data.day
+     && request.resource.data.score == resource.data.score + request.resource.data.today
+       - (request.resource.data.day == resource.data.day ? resource.data.today : 0);
+   allow delete: if owner(uid) && member();
+  }
+ }
+}

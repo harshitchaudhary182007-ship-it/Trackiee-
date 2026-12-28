@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#edf6ff">
+<title>Welcome to Trackiee</title>
+<link rel="icon" href="/192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:#0a2549;background:#edf6ff}
+main{max-width:560px;margin:auto;padding:0 12px 24px}
+header{height:clamp(132px,38vw,202px);position:relative;padding:22px 10px}
+header:before{content:"";position:absolute;inset:0 -12px -70px;background:linear-gradient(transparent 65%,#edf6ff),url('/ALPINE_IMAGE') 62% center/cover;z-index:-1}
+a{color:#0755bd;touch-action:manipulation}
+.brand{display:inline-flex;align-items:center;gap:7px;background:white;color:inherit;padding:6px 13px 6px 6px;border-radius:16px;font-weight:800;font-size:19px;text-decoration:none}
+.pip{width:31%;position:absolute;right:4%;bottom:-18px;pointer-events:none}
+article{background:#fff;border-radius:24px;padding:26px clamp(16px,5vw,28px) 12px;box-shadow:0 12px 32px #11406a0c}
+h1{font-size:clamp(23px,6vw,31px);letter-spacing:-.04em;margin:0 0 5px;font-weight:800}
+p{margin:0;color:#385577;font-size:15px}
+.action{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:68px;background:#075fe3;color:white;border-radius:16px;margin-top:18px;padding:13px 17px;text-decoration:none;font-size:18px;line-height:1.3;font-weight:700}
+.action small{display:block;font-size:13px;font-weight:450;margin-top:3px}
+.action b{font-size:25px}
+.android{margin-top:12px;background:#e9f4ff;color:#0a376e;font-size:17px}
+.action:active{filter:brightness(.91)}
+ol{list-style:none;padding:0;counter-reset:steps;margin:23px 0 14px}
+li{counter-increment:steps;position:relative;padding-left:40px;margin:0 0 18px}
+li:before{content:counter(steps);display:grid;place-items:center;position:absolute;top:0;left:0;border-radius:50%;background:#e9f4ff;color:#075fe3;width:30px;height:30px;font-weight:700}
+li strong{display:block;margin-bottom:4px}
+.pdf{display:block;text-align:center;border-top:1px solid #dce8f7;font-weight:600;padding:16px 0 6px}
+</style>
+</head>
+<body>
+<main>
+<header><a class="brand" href="/"><img src="/192.png" width="34" height="34" alt="">Trackiee</a><img class="pip" alt="" src="/pip-guide.png"></header>
+<article>
+<h1>Welcome to Trackiee</h1>
+<p>Each habit you complete moves Pip uphill.</p>
+<a class="action" href="/"><span>Open Trackiee<small>Use your browser on any device</small></span><b aria-hidden="true">↗</b></a>
+<ol>
+<li><strong>Activate your account</strong><p>Sign in with Google or create an account with your email. Enter the code from your purchase and tap Activate.</p></li>
+<li><strong>Add Trackiee to your phone</strong><p>On Android, open the app you installed. On iPhone, open Trackiee in Safari and tap Share, then Add to Home Screen.</p></li>
+<li><strong>Keep your progress</strong><p>Wait for “Synced” in Settings before switching devices. Sign in with the same account each time.</p></li>
+</ol>
+<a class="pdf" href="/Trackiee-Phone.pdf" download="Trackiee-Welcome.pdf">Download the welcome PDF</a>
+</article>
+</main>
+</body>
+</html>
+

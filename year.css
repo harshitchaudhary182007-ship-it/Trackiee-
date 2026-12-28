@@ -1,0 +1,489 @@
+.yr-view {
+  --mist: #e2edfb;
+  --accent: #0658c9;
+}
+.yr-layout,
+.yr-choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(350px, 1fr);
+  gap: 20px;
+}
+.yr-choices {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 18px;
+}
+.yr-category {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 14px 20px;
+  text-align: left;
+  border-radius: 23px;
+  background: #fffffff0;
+  border: 1.5px solid white;
+  box-shadow: 0 5px 20px #3464af12;
+}
+.yr-category[aria-pressed="true"] {
+  background: linear-gradient(120deg, #fafdff, #d3e9ff);
+  border-color: #459dff;
+}
+.yr-category .art {
+  width: 59px;
+}
+.yr-category:hover .art {
+  transform: rotate(-8deg) scale(1.08);
+}
+.yr-category strong,
+.yr-category small,
+.yr-insight strong {
+  display: block;
+}
+.yr-category strong {
+  font-size: 18px;
+  letter-spacing: -0.035em;
+}
+.yr-category small {
+  margin-top: 3px;
+}
+.yr-category b {
+  flex: none;
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #cedef4;
+}
+.yr-category[aria-pressed="true"] b {
+  color: #fff;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.yr-layout .panel {
+  scroll-margin-top: 10px;
+}
+.yr-heading,
+.yr-journey-top,
+.yr-key,
+.yr-row,
+.yr-insight,
+.yr-preview,
+.yr-snapshot,
+.yr-snapshot span {
+  display: flex;
+  align-items: center;
+}
+.yr-heading,
+.yr-journey-top,
+.yr-snapshot {
+  justify-content: space-between;
+  gap: 8px;
+}
+.yr-heading .line {
+  flex-wrap: nowrap;
+}
+.yr-journey {
+  margin: 20px 0;
+  padding: 18px 20px 22px;
+  border-radius: 18px;
+  background: linear-gradient(125deg, #f0f8ff, #d9ebff);
+}
+.yr-journey-top {
+  font-size: 14px;
+  font-weight: 550;
+  margin-bottom: 22px;
+}
+.yr-journey-top strong {
+  color: var(--accent);
+  font-size: 16px;
+}
+.yr-track {
+  height: 8px;
+  background: white;
+  position: relative;
+  border-radius: 20px;
+}
+.yr-track b {
+  height: 100%;
+  width: var(--distance);
+  display: block;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #64c8ff, #066aea);
+}
+.yr-track > span {
+  position: absolute;
+  top: 50%;
+  left: var(--distance);
+  transform: translate(-50%, -60%);
+}
+.yr-track .art {
+  width: 36px;
+  animation: yrBob 3s ease-in-out infinite;
+}
+@keyframes yrBob {
+  50% {
+    transform: translateY(-3px) rotate(7deg);
+  }
+}
+.yr-key {
+  color: var(--muted);
+  font-size: 12px;
+  gap: 12px;
+  margin: 0 0 14px;
+  flex-wrap: wrap;
+}
+.yr-key span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.yr-dot {
+  display: block;
+  width: 10px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--dot, #e4edf8);
+  flex: none;
+}
+.yr-dot.filled {
+  animation: yrAppear 0.26s ease-out;
+}
+@keyframes yrAppear {
+  from {
+    transform: scale(0.3);
+  }
+}
+.yr-map {
+  --label: 44px;
+}
+.yr-row,
+.yr-axis {
+  padding-inline: 5px;
+}
+.yr-rail {
+  display: grid;
+  grid-template-columns: repeat(31, minmax(0, 1fr));
+  flex: 1;
+  min-width: 0;
+}
+.yr-axis {
+  margin-left: var(--label);
+  font-size: 11px;
+  text-align: center;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.yr-row {
+  position: relative;
+  border-radius: 10px;
+}
+.yr-row:hover {
+  background: #f6f9ff;
+}
+.yr-row.yr-picked {
+  background: #ebf5ff;
+}
+.yr-monthname {
+  width: var(--label);
+  height: 34px;
+  justify-content: flex-start;
+  padding-left: 5px;
+  font-size: 13px;
+  font-weight: 550;
+  color: #3d5474;
+}
+.yr-picked .yr-monthname {
+  color: var(--accent);
+  font-weight: 700;
+}
+.yr-spot {
+  height: 34px;
+}
+.yr-spot .yr-dot {
+  width: min(70%, 14px);
+  transition: transform 0.15s;
+}
+.yr-spot-on .yr-dot,
+.yr-spot:hover .yr-dot {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+.yr-spot:hover .yr-dot {
+  transform: scale(1.1);
+}
+.yr-spot .yr-today {
+  box-shadow: inset 0 0 0 1px #3f95ff;
+}
+.yr-hint {
+  display: block;
+  font-size: 12px;
+  margin-top: 13px;
+}
+.yr-detail {
+  display: flex;
+  flex-direction: column;
+}
+.yr-insight {
+  gap: 16px;
+  margin: 20px 0;
+  padding: 14px 18px;
+  background: linear-gradient(120deg, #e0efff, #f4f9ff);
+  border-radius: 18px;
+}
+.yr-insight .art {
+  width: 54px;
+}
+.yr-insight strong {
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+.yr-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  row-gap: 4px;
+  text-align: center;
+  flex: 1;
+}
+.yr-calendar small {
+  align-self: center;
+  font-size: 12px;
+  padding-bottom: 6px;
+}
+.yr-day {
+  flex-direction: column;
+  gap: 4px;
+  min-height: 42px;
+  font-size: 15px;
+  font-weight: 550;
+  border-radius: 14px;
+}
+.yr-day .yr-dot {
+  width: 8px;
+}
+.yr-day.yr-is-today {
+  box-shadow: inset 0 0 0 1px #76b9fc;
+}
+.yr-day:hover {
+  background: #eff7ff;
+}
+.yr-day.yr-active {
+  background: var(--blue);
+  color: white;
+}
+.yr-active .yr-dot {
+  outline: 1px solid white;
+}
+.yr-preview {
+  flex-direction: column;
+  gap: 12px;
+  align-items: stretch;
+  padding: 16px;
+  margin-top: 18px;
+  background: #f2f7ff;
+  border-radius: 18px;
+}
+.yr-preview strong {
+  letter-spacing: -0.025em;
+}
+.yr-snapshot {
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #435d7a;
+}
+.yr-snapshot span {
+  gap: 4px;
+}
+.yr-snapshot svg {
+  color: var(--blue);
+}
+.yr-preview .primary {
+  padding: 11px;
+  font-size: 15px;
+}
+.yr-return {
+  display: none;
+}
+@media (max-width: 1070px) {
+  .yr-layout,
+  .yr-choices {
+    gap: 12px;
+  }
+  .yr-category {
+    gap: 9px;
+    padding: 14px;
+  }
+  .yr-view .panel {
+    padding: 16px;
+  }
+}
+@media (max-width: 940px) {
+  .yr-layout {
+    display: block;
+  }
+  .yr-return {
+    display: flex;
+    color: var(--accent);
+    margin-top: 18px;
+    font-weight: 550;
+    font-size: 14px;
+  }
+  .yr-category .art {
+    width: 48px;
+  }
+  .yr-category b {
+    width: 17px;
+  }
+  .yr-category strong {
+    font-size: 16px;
+  }
+  .yr-category small {
+    font-size: 13px;
+  }
+  .yr-calendar {
+    row-gap: 6px;
+  }
+  .yr-spot-on .yr-dot {
+    outline-width: 1px;
+  }
+}
+@media (max-width: 720px) {
+  .yr-choices {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .yr-category {
+    position: relative;
+    flex-direction: column;
+    padding: 12px 3px;
+    gap: 6px;
+    border-radius: 19px;
+    text-align: center;
+  }
+  .yr-category b {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 15px;
+  }
+  .yr-category b svg {
+    width: 11px;
+    height: 11px;
+  }
+  .yr-category small {
+    font-size: 11px;
+  }
+  .yr-category .art {
+    width: 42px;
+  }
+  .yr-map {
+    --label: 33px;
+  }
+  .yr-monthname {
+    font-size: 12px;
+    padding-left: 0;
+  }
+  .yr-journey {
+    padding: 13px 19px 19px;
+    margin: 14px 0;
+  }
+  .yr-journey-top {
+    margin-bottom: 18px;
+    font-size: 13px;
+  }
+  .yr-track .art {
+    width: 32px;
+  }
+  .yr-key {
+    gap: 6px 8px;
+    font-size: 11px;
+  }
+  .yr-key span {
+    gap: 3px;
+  }
+  .yr-key .yr-dot {
+    width: 8px;
+  }
+  .yr-axis {
+    font-size: 10px;
+  }
+  .yr-spot-on .yr-dot {
+    outline-offset: 0;
+  }
+  .yr-heading h2 {
+    font-size: 19px;
+  }
+  .yr-heading .line {
+    gap: 5px;
+  }
+}
+@media (max-width: 380px) {
+  .yr-view .panel {
+    padding: 12px;
+  }
+  .yr-heading h2 {
+    font-size: 17px;
+  }
+  .yr-heading h2 svg {
+    display: none;
+  }
+  .yr-category small {
+    font-size: 10px;
+  }
+  .yr-category b {
+    top: 6px;
+    right: 5px;
+  }
+}
+.yr-snapshot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.yr-goal {
+  color: var(--blue);
+  font-weight: 550;
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 14px;
+}
+@media (max-width: 1110px) {
+  .yr-category {
+    padding: 13px;
+    gap: 9px;
+  }
+  .yr-category .art {
+    width: 48px;
+  }
+}
+@media (max-width: 860px) {
+  .yr-category b {
+    display: none;
+  }
+  .yr-category .art {
+    width: 36px;
+  }
+}
+@media (max-width: 720px) {
+  .yr-category {
+    padding: 11px 1px;
+  }
+  .yr-category strong {
+    font-size: 14px;
+  }
+  .yr-category small {
+    font-size: 10px;
+  }
+  .yr-choices {
+    gap: 5px;
+  }
+}
+@media (max-width: 360px) {
+  .yr-category small {
+    font-size: 10px;
+    line-height: 1.25;
+  }
+  .yr-snapshot {
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "trackiee",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "start": "node phone.js --hosted",
+    "test": "node check.js && node ranking-check.js && node --test leaderboard.test.js",
+    "dev": "vite",
+    "build": "vite build --base=./ && node package-app.js",
+    "preview": "vite preview",
+    "phone": "node phone.js",
+    "build:cloud": "node cloud-build.js --cf",
+    "deploy:cloud": "npm run build:cloud && wrangler deploy",
+    "buyer": "powershell.exe -NoProfile -File ./buyer.ps1",
+    "test:d1": "node d1-test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "firebase": "^13.5.1",
+    "jose": "^6.3.1",
+    "lucide": "^1.96.0",
+    "qrcode": "^1.5.4",
+    "vite": "^8.4.6"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@napi-rs/canvas": "^1.2.1",
+    "firebase-tools": "^16.0.1",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3"
+  }
+}

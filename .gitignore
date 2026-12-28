@@ -1,0 +1,11 @@
+node_modules/
+tmp/
+private/
+firebase-dist/
+.firebase/
+*-debug*.log
+.env*
+cloudflare-dist/
+.wrangler/
+android/.gradle/
+android/build/

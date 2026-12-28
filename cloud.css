@@ -1,0 +1,202 @@
+.gate.panel {
+  margin: max(env(safe-area-inset-top), 5vh) auto 30px;
+  width: min(92vw, 410px);
+  display: grid;
+  gap: 14px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  padding: 24px;
+}
+.gate img {
+  margin: auto;
+  border-radius: 20%;
+}
+.gate h1 {
+  font-size: 24px;
+  margin: 0;
+}
+.gate form {
+  display: grid;
+  gap: 14px;
+  text-align: left;
+}
+.gate input {
+  width: 100%;
+  font-size: 16px;
+}
+.gate small {
+  line-height: 1.55;
+}
+.gate p {
+  margin: 0;
+}
+.gate [role="alert"] {
+  color: #983d27;
+}
+@supports (-webkit-touch-callout: none) {
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1rem) !important;
+  }
+  body {
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
+.splash {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+  color: #0c2b55;
+}
+.launchIcon {
+  display: block;
+  position: relative;
+  width: 96px;
+  height: 96px;
+  margin: 0 0 12px;
+  filter: drop-shadow(0 5px 10px #0057d320);
+}
+.launchIcon img {
+  display: block;
+  border-radius: 28%;
+}
+.splash strong {
+  font-size: 30px;
+  letter-spacing: -1.3px;
+  font-weight: 800;
+}
+.launchStatus {
+  font-size: 14px;
+  color: #28496b;
+  background: #ffffffdb;
+  padding: 6px 13px;
+  border-radius: 22px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .splash:not(.arrived) .launchIcon {
+    animation: markIn 0.16s ease-out both;
+  }
+  .splash:not(.arrived) strong {
+    animation: appear 0.14s ease-out both;
+  }
+}
+@keyframes markIn {
+  from { opacity: 0.75; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.gate.panel {
+  gap: 12px;
+  margin: max(22px, 5svh) auto 28px;
+  box-shadow: 0 18px 46px #12437d20;
+  background: #fffffffa;
+  animation: appear 0.18s ease-out;
+}
+.gate.panel h1 {
+  letter-spacing: -0.8px;
+  font-size: 25px;
+}
+.gate.panel label {
+  margin: 0;
+  font-size: 14px;
+}
+.gate.panel input {
+  margin-top: 6px;
+  padding: 12px 14px;
+  border: 1px solid #cfe0f4;
+  background: #f7fbff;
+  border-radius: 13px;
+}
+.gate.panel input:focus {
+  outline: 2px solid #237bf5;
+  outline-offset: 1px;
+}
+.gate.panel .primary {
+  min-height: 46px;
+}
+.gate.panel #google {
+  background: white;
+  color: #183455;
+  border: 1px solid #cddff4;
+  box-shadow: none;
+}
+.gate.panel .link {
+  justify-self: center;
+  padding: 4px 8px;
+  min-height: 32px;
+}
+.gate.panel small {
+  color: #526982;
+  font-size: 13px;
+}
+.gate.panel [role="alert"]:empty {
+  display: none;
+}
+.gate.panel [role="alert"] {
+  font-size: 14px;
+}
+.gate.panel button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+@keyframes appear {
+  from {
+    opacity: 0.5;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash *,
+  .gate.panel {
+    animation: none;
+  }
+}
+.gate.panel h1 {
+  max-width: 100%;
+  text-align: center;
+  text-wrap: balance;
+}
+.gate.panel #switch,
+.gate.panel #reset {
+  color: #075abe;
+  font-weight: 550;
+}
+
+/* Keep the login and first screen inside short, narrow Android viewports. */
+html,
+body,
+#app {
+  min-width: 0;
+  width: 100%;
+}
+.gate.panel {
+  box-sizing: border-box;
+  width: min(100% - 28px, 410px);
+  margin: max(16px, env(safe-area-inset-top)) auto max(16px, env(safe-area-inset-bottom));
+  padding: clamp(18px, 5vw, 24px);
+}
+.gate.panel input,
+.gate.panel button {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+@media (max-height: 640px) {
+  .gate.panel {
+    margin-top: 12px;
+    margin-bottom: 12px;
+    gap: 9px;
+  }
+  .gate.panel > img {
+    width: 52px;
+    height: 52px;
+  }
+}

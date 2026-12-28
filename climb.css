@@ -1,0 +1,621 @@
+.onGoals:before {
+  background:
+    radial-gradient(ellipse at 93% -20%, #add6ff, transparent 75%),
+    linear-gradient(#e0efff, #ecf4ff);
+}
+.onGoals .hero {
+  display: none;
+}
+.goalsHeading,
+.goalsToolbar,
+.goalTop,
+.goalNumbers,
+.goalControls,
+.summaryLabel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.goalsHeading,
+.goalsToolbar,
+.goalNumbers {
+  justify-content: space-between;
+}
+.goalsHeading {
+  padding: 26px 0 19px;
+}
+.goalsToolbar {
+  margin: 25px 0 17px;
+  flex-wrap: wrap;
+}
+.goalsHeading .primary {
+  padding: 12px 19px;
+  font-size: 15px;
+  box-shadow: 0 4px 12px #1572f02e;
+}
+.expedition {
+  display: grid;
+  grid-template-columns: 29% 71%;
+  position: relative;
+  align-items: stretch;
+  background: #fff;
+  border: 1px solid white;
+  border-radius: 28px;
+  box-shadow: 0 10px 36px #34619416;
+}
+.climbSummary {
+  padding: 24px 0 24px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 10px;
+  z-index: 1;
+}
+.summaryLabel {
+  color: #155aaf;
+  font-size: 16px;
+  gap: 8px;
+  font-weight: 600;
+}
+.climbSummary h1 {
+  font-size: clamp(52px, 5.5vw, 76px);
+  letter-spacing: -0.065em;
+  color: #0a3474;
+  line-height: 1.12;
+}
+.climbSummary strong {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-size: 17px;
+}
+.climbSummary p {
+  max-width: 240px;
+  line-height: 1.5;
+  margin: 0;
+}
+.watch {
+  margin-top: 9px;
+  color: var(--blue);
+  background: #eaf4ff;
+  border-radius: 24px;
+  padding: 12px 16px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.watch:hover,
+.finish:hover {
+  background: #d9edff;
+}
+.watch svg {
+  fill: currentColor;
+}
+.snowScene {
+  position: relative;
+  isolation: isolate;
+  align-self: stretch;
+  min-width: 0;
+  aspect-ratio: 1902/827;
+  background: url("/climb.png") center center/100% 100% no-repeat;
+  overflow: hidden;
+  border-radius: 0 27px 27px 0;
+  width: 100%;
+}
+.snowScene:before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -1px;
+  width: 15%;
+  background: linear-gradient(90deg, white, transparent);
+}
+.landscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.snowScene .walker {
+  position: absolute;
+  width: 16%;
+  transform: translate(-50%, -93%);
+  aspect-ratio: 1;
+  z-index: 2;
+  border-radius: 50%;
+  touch-action: manipulation;
+}
+.walker:before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 13%;
+  width: 72%;
+  height: 10%;
+  background: radial-gradient(ellipse, #23569970, transparent 71%);
+  transform: rotate(-5deg);
+}
+.pip {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  position: relative;
+  filter: drop-shadow(0 3px 2px #14489124);
+}
+.medal {
+  fill: #8fb9e9;
+}
+.reached .medal {
+  fill: #0872f7;
+}
+.atPeak .flag {
+  filter: drop-shadow(0 0 14px #fff);
+}
+.pipEyes {
+  transform-origin: 85px 61px;
+  animation: blinkPip 4.1s infinite;
+}
+.pipTorso {
+  transform-origin: 75px 132px;
+  animation: breathPip 2.8s ease-in-out infinite;
+}
+.pipLeft,
+.pipRight,
+.pipHead,
+.pom,
+.scarfEnd,
+.pipFeet path,
+.flag,
+.pipStep {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.scarfEnd {
+  animation: flapPip 2.2s ease-in-out infinite;
+  transform-origin: right;
+}
+.pipLeft {
+  transform-origin: 90% 18%;
+}
+.pipRight {
+  transform-origin: 10% 60%;
+}
+.flag {
+  animation: flagPip 2.9s ease-in-out infinite;
+  transform-origin: left;
+}
+.flurries circle {
+  animation: fallPip 7s linear infinite;
+}
+.hiking .pipStep {
+  animation: hikePip 0.34s ease-in-out infinite;
+}
+.hiking .pipFeet path {
+  transform-origin: 50% 10%;
+  animation: walkPip 0.34s ease-in-out infinite;
+}
+.hiking .pipFeet path + path {
+  animation-delay: -0.17s;
+}
+.hiking .pipLeft {
+  animation: flapPip 0.35s ease-in-out infinite;
+}
+.hiking .pipRight,
+.waving .pipRight,
+.walker:hover .pipRight {
+  animation: wavePip 0.32s ease-in-out 5;
+}
+.hiking .scarfEnd {
+  animation-duration: 0.42s;
+}
+.hiking .pom,
+.hiking .pipHead {
+  animation: nodPip 0.35s ease-in-out infinite;
+}
+.returning .pip {
+  transform: scaleX(-1);
+}
+.waving .pipStep {
+  animation: jump 0.6s ease-out;
+}
+.previewing:after {
+  content: "Preview";
+  position: absolute;
+  top: 12px;
+  left: 17%;
+  color: #144883;
+  background: #ffffffd9;
+  backdrop-filter: blur(5px);
+  border-radius: 18px;
+  padding: 5px 11px;
+  font-weight: 600;
+  font-size: 12px;
+}
+.snowScene.miniClimb {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  width: min(380px, 92vw);
+  border-radius: 20px;
+  border: 2px solid white;
+  box-shadow: 0 8px 32px #0f357247;
+  pointer-events: none;
+}
+.miniClimb:before {
+  display: none;
+}
+@keyframes blinkPip {
+  0%,
+  94%,
+  98%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes breathPip {
+  50% {
+    transform: scaleY(0.97) rotate(2deg);
+  }
+}
+@keyframes flapPip {
+  50% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes flagPip {
+  50% {
+    transform: scaleX(0.87) skewY(6deg);
+  }
+}
+@keyframes fallPip {
+  0% {
+    opacity: 0;
+    transform: translate(20px, -90px);
+  }
+  30%,
+  60% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-55px, 190px);
+    opacity: 0;
+  }
+}
+@keyframes hikePip {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  25%,
+  75% {
+    transform: translateY(-5px);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes walkPip {
+  0%,
+  100% {
+    transform: translate(-7px, 0) rotate(12deg);
+  }
+  50% {
+    transform: translate(7px, -6px) rotate(-19deg);
+  }
+}
+@keyframes nodPip {
+  50% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes wavePip {
+  50% {
+    transform: rotate(-44deg);
+  }
+}
+.goalGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.goalCard,
+.starterGoal,
+.noGoals {
+  border-radius: 23px;
+  padding: 21px;
+  background: #ffffffed;
+  box-shadow: 0 6px 22px #3e669c10;
+  border: 1px solid white;
+  min-width: 0;
+}
+.goalCard {
+  display: flex;
+  flex-direction: column;
+}
+.goalCard.achieved {
+  border-color: #95c6ff;
+  background: linear-gradient(120deg, #fff, #e1f1ff);
+}
+.goalTop {
+  margin-bottom: 18px;
+}
+.goalTop .art,
+.starterGoal .art {
+  width: 62px;
+}
+.goalTop div {
+  min-width: 0;
+}
+.goalTop h3,
+.starterGoal strong {
+  line-height: 1.2;
+  font-size: 19px;
+  letter-spacing: -0.03em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.goalTop small,
+.starterGoal small {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+}
+.goalTop .quiet {
+  margin-left: auto;
+  flex: none;
+}
+.goalNumbers {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-top: auto;
+  overflow-wrap: anywhere;
+}
+.goalNumbers strong {
+  color: #153665;
+  font-size: 21px;
+}
+.goalNumbers b {
+  color: #0766df;
+}
+.trackMeter {
+  margin: 10px 0 20px;
+  background: #e3efff;
+  border-radius: 20px;
+  overflow: hidden;
+  height: 10px;
+}
+.trackMeter b {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #66c6ff, #076bef);
+  border-radius: inherit;
+}
+.goalControls {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.goalControls .primary,
+.finish {
+  font-size: 14px;
+  padding: 10px 14px;
+  gap: 5px;
+}
+.finish {
+  margin-left: auto;
+  min-height: 38px;
+  color: #095bc7;
+  background: var(--soft);
+  font-weight: 600;
+  border-radius: 22px;
+}
+.starterGoal {
+  min-height: 132px;
+  text-align: left;
+  gap: 14px;
+  justify-content: flex-start;
+  background: linear-gradient(125deg, #fff, #e3f1ff);
+}
+.starterGoal span:not(.art) {
+  min-width: 0;
+}
+.starterGoal svg {
+  margin-left: auto;
+  color: var(--blue);
+}
+.starterGoal:hover .art {
+  transform: translateY(-4px) rotate(-6deg);
+}
+.noGoals {
+  grid-column: 1/-1;
+  text-align: center;
+  margin: 0;
+}
+.goalArt {
+  margin-bottom: 18px;
+}
+.goalArt summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--blue);
+  font-size: 14px;
+}
+@media (max-width: 1090px) {
+  .goalGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .climbSummary {
+    padding: 16px 0 16px 20px;
+    gap: 6px;
+  }
+  .climbSummary strong {
+    font-size: 15px;
+  }
+  .climbSummary p {
+    font-size: 13px;
+  }
+  .climbSummary h1 {
+    font-size: 45px;
+  }
+  .summaryLabel {
+    font-size: 14px;
+  }
+  .watch {
+    padding: 10px 12px;
+    margin-top: 4px;
+  }
+}
+@media (max-width: 805px) {
+  .expedition {
+    display: flex;
+    flex-direction: column;
+    border-radius: 23px;
+  }
+  .climbSummary {
+    display: grid;
+    align-items: center;
+    justify-content: stretch;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 1px 14px;
+    padding: 16px 20px;
+  }
+  .summaryLabel {
+    grid-column: 2;
+  }
+  .climbSummary p {
+    display: none;
+  }
+  .climbSummary h1 {
+    grid-area: 1/1/3/2;
+    max-width: none;
+    font-size: 40px;
+  }
+  .climbSummary strong {
+    grid-area: 2/2/3/3;
+    font-size: 13px;
+  }
+  .watch {
+    grid-area: 1/3/3/4;
+    margin-top: 0;
+  }
+  .snowScene {
+    border-radius: 0 0 22px 22px;
+  }
+  .snowScene:before {
+    display: none;
+  }
+  .previewing:after {
+    left: 12px;
+  }
+}
+@media (max-width: 650px) {
+  .goalGrid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .goalsHeading {
+    padding: 19px 0 15px;
+  }
+  .goalsHeading h1 {
+    font-size: 32px;
+  }
+  .goalsHeading .primary {
+    padding: 10px 16px;
+  }
+  .goalsToolbar {
+    gap: 6px;
+    margin: 18px 0 12px;
+  }
+  .goalsToolbar h2 {
+    font-size: 19px;
+  }
+  .goalsToolbar .segments button {
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+  .climbSummary {
+    padding: 14px 16px;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto auto;
+    gap: 2px 5px;
+  }
+  .summaryLabel {
+    grid-area: 1/1/2/2;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .summaryLabel svg {
+    width: 17px;
+  }
+  .climbSummary h1 {
+    grid-area: 2/1/3/2;
+    font-size: 35px;
+  }
+  .climbSummary strong {
+    grid-area: 3/1/4/3;
+    font-size: 13px;
+  }
+  .watch {
+    grid-area: 1/2/3/3;
+    font-size: 12px;
+  }
+  .goalCard,
+  .starterGoal {
+    padding: 17px;
+  }
+  .goalTop {
+    margin-bottom: 12px;
+  }
+  .starterGoal {
+    min-height: 90px;
+  }
+  .goalTop .art,
+  .starterGoal .art {
+    width: 54px;
+  }
+  .trackMeter {
+    margin: 8px 0 15px;
+  }
+  .snowScene .walker {
+    width: 18%;
+  }
+}
+@media (max-width: 370px) {
+  .goalsToolbar .segments button {
+    padding: 7px;
+  }
+  .goalControls {
+    gap: 5px;
+  }
+  .goalControls .primary,
+  .finish {
+    padding: 9px;
+  }
+  .watch {
+    padding: 9px;
+  }
+  .climbSummary {
+    padding: 13px;
+  }
+}
+
+@media (max-width: 805px) {
+  .waving .pipStep {
+    animation: cheer 0.52s ease-out;
+  }
+  .snowScene .walker {
+    width: 16%;
+  }
+}
+@keyframes cheer {
+  40% {
+    transform: translateY(-5%) rotate(-10deg);
+  }
+  70% {
+    transform: rotate(6deg);
+  }
+}

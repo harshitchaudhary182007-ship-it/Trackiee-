@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' version '9.4.1' }
+android {
+ namespace 'app.trackiee.climb'
+ compileSdk { version = release(37) }
+ defaultConfig {
+   applicationId 'app.trackiee.climb'
+   minSdk 24
+   targetSdk 37
+   versionCode 5
+   versionName '1.4'
+ }
+}
+
